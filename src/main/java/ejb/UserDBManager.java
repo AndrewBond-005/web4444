@@ -11,7 +11,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
 
 @Stateless
-public class AuthService {
+public class UserDBManager {
 
     @PersistenceContext
     private EntityManager em;

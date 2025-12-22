@@ -1,6 +1,6 @@
 package rest;
 
-import ejb.AuthService;
+import ejb.UserDBManager;
 import entity.User;
 
 import javax.ejb.EJB;
@@ -14,10 +14,10 @@ import javax.ws.rs.core.Response;
 @Path("/auth")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-public class AuthResource {
+public class AuthManager {
 
     @EJB
-    private AuthService authService;
+    private UserDBManager userDBManager;
 
     @POST
     @Path("/login")
@@ -30,7 +30,7 @@ public class AuthResource {
         }
 
         // 2. Пытаемся аутентифицировать
-        User user = authService.authenticate(request.getUsername(), request.getPassword());
+        User user = userDBManager.authenticate(request.getUsername(), request.getPassword());
 
         if (user != null) {
             // 3. Сохраняем пользователя в сессии
@@ -79,7 +79,7 @@ public class AuthResource {
     @Path("/register")
     public Response register(LoginRequest request) {
         try {
-            User user = authService.register(request.getUsername(), request.getPassword());
+            User user = userDBManager.register(request.getUsername(), request.getPassword());
             return Response.ok()
                     .entity("{\"success\": true, \"username\": \"" +
                             user.getLogin() + "\", \"userId\": " +

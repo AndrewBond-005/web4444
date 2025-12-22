@@ -1,6 +1,6 @@
 package rest;
 
-import ejb.ResultsManager;
+import ejb.ResultsDBManager;
 import entity.Result;
 import entity.User;
 
@@ -17,10 +17,10 @@ import java.util.stream.Collectors;
 @Path("/points")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-public class PointResource {
+public class ResultManager {
 
     @EJB
-    private ResultsManager resultsManager;
+    private ResultsDBManager resultsDBManager;
 
     @POST
     @Path("/check")
@@ -37,7 +37,7 @@ public class PointResource {
                     .build();
         }
         try {
-            Result result = resultsManager.checkPoint(
+            Result result = resultsDBManager.checkPoint(
                     request.getX(), request.getY(), request.getR(), user
             );
             return Response.ok(toJson(result)).build();
@@ -57,7 +57,7 @@ public class PointResource {
             return Response.status(Response.Status.UNAUTHORIZED).build();
         }
 
-        List<Result> results = resultsManager.getChecksByUser(user);
+        List<Result> results = resultsDBManager.getChecksByUser(user);
 
         // Преобразуем в JSON
         String json = results.stream()
@@ -75,7 +75,7 @@ public class PointResource {
             return Response.status(Response.Status.UNAUTHORIZED).build();
         }
 
-        resultsManager.clearHistory(user);
+        resultsDBManager.clearHistory(user);
         return Response.ok("{\"success\": true}").build();
     }
 

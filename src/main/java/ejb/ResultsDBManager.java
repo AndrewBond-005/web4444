@@ -13,7 +13,7 @@ import java.util.List;
 import static util.Checker.check;
 
 @Stateless
-public class ResultsManager {
+public class ResultsDBManager {
 
     @PersistenceContext
     private EntityManager em;
