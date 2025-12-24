@@ -12,6 +12,14 @@
             <property name="hibernate.connection.characterEncoding" value="UTF-8"/>
             <property name="hibernate.connection.charSet" value="UTF-8"/>
 
+            <property name="javax.persistence.jdbc.url"
+                      value="jdbc:postgresql://pg:5432/studs"/>
+            <property name="javax.persistence.jdbc.user"
+                      value="s465259"/>
+            <property name="javax.persistence.jdbc.password"
+                      value="2dfu5kbMjK6gHPuC"/>
+            <property name="javax.persistence.jdbc.driver"
+                      value="org.postgresql.Driver"/>
         </properties>
     </persistence-unit>
 
