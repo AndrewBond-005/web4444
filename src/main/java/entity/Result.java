@@ -1,38 +1,20 @@
+// Файл: Result.java
 package entity;
 
-import javax.persistence.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "results")
 public class Result implements Serializable {
+    private static final long serialVersionUID = 1L;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @Column(name = "x", nullable = false)
     private Double x;
-
-    @Column(name = "y", nullable = false)
     private Double y;
-
-    @Column(name = "r", nullable = false)
     private Double r;
-
-    @Column(name = "hit", nullable = false)
     private Boolean result;
-
-    @Column(name = "execution_time", nullable = false)
     private Integer executionTime;
-
-    @Column(name = "timestamp", nullable = false)
     private LocalDateTime timestamp;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "users_id", nullable = false)
-    private User user;
+    private transient User user;
 
     public Result() {
     }
@@ -97,6 +79,7 @@ public class Result implements Serializable {
     public LocalDateTime getTimestamp() {
         return timestamp;
     }
+
     public void setExecutionTime(Integer executionTime) {
         this.executionTime = executionTime;
     }
@@ -136,6 +119,7 @@ public class Result implements Serializable {
                 ", r=" + r +
                 ", result=" + result +
                 ", ExecutionTime=" + executionTime +
+                ", timestamp=" + timestamp +
                 ", userId=" + (user != null ? user.getId() : "null") +
                 '}';
     }

@@ -1,35 +1,32 @@
+// components/MainLayout.jsx
 import React, { useState, useEffect } from 'react';
 import PointForm from './PointForm';
 import Canvas from './GraphCanvas';
 import ResultsTable from './ResultsTable';
-import { pointsAPI, authAPI } from '../services/api';
 import { Button } from 'primereact/button';
 import { Card } from 'primereact/card';
+import 'primereact/resources/themes/lara-light-indigo/theme.css';
+import 'primereact/resources/primereact.min.css';
+import 'primeicons/primeicons.css';
 
-function MainLayout({ viewport }) {
+function MainLayout() {
     const [currentR, setCurrentR] = useState(3);
     const [points, setPoints] = useState([]);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-        loadHistory();
-    }, []);
-
-    const loadHistory = async () => {
-        try {
-            const response = await pointsAPI.getHistory();
-            setPoints(response.data || []);
-        } catch (error) {
-            console.error('Ошибка загрузки истории:', error);
-        } finally {
-            setLoading(false);
-        }
-    };
+    const [loading, setLoading] = useState(false);
 
     const handleCheckPoint = async (x, y, r) => {
         try {
-            const response = await pointsAPI.checkPoint(x, y, r);
-            setPoints(prev => [response.data, ...prev]);
+            const response = await fetch('/lab4/api/points/check', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `x=${x}&y=${y}&r=${r}`,
+                credentials: 'include'
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                setPoints(prev => [result, ...prev]);
+            }
         } catch (error) {
             console.error('Ошибка проверки точки:', error);
         }
@@ -37,19 +34,13 @@ function MainLayout({ viewport }) {
 
     const handleLogout = async () => {
         try {
-            await authAPI.logout();
+            await fetch('/lab4/api/auth/logout', {
+                method: 'POST',
+                credentials: 'include'
+            });
             window.location.href = '/lab4/login';
         } catch (error) {
             console.error('Ошибка выхода:', error);
-        }
-    };
-
-    const handleClearHistory = async () => {
-        try {
-            await pointsAPI.clearHistory();
-            setPoints([]);
-        } catch (error) {
-            console.error('Ошибка очистки истории:', error);
         }
     };
 
@@ -60,7 +51,9 @@ function MainLayout({ viewport }) {
                     <div>
                         <h1 className="m-0">Лабораторная работа 4</h1>
                         <p className="text-color-secondary m-0 mt-2">
-                            Проверка попадания точки в область
+                            ФИО: Иванов Иван Иванович<br />
+                            Группа: P3212<br />
+                            Вариант: 123456
                         </p>
                     </div>
                     <Button
@@ -72,7 +65,7 @@ function MainLayout({ viewport }) {
                 </div>
             </Card>
 
-            <div className={`grid ${viewport.isMobile ? 'grid-mobile' : ''}`}>
+            <div className="grid">
                 {/* Форма */}
                 <div className="col-12 md:col-6 lg:col-4">
                     <PointForm
@@ -98,11 +91,7 @@ function MainLayout({ viewport }) {
 
                 {/* Таблица */}
                 <div className="col-12 lg:col-4">
-                    <ResultsTable
-                        points={points}
-                        loading={loading}
-                        onClear={handleClearHistory}
-                    />
+                    <ResultsTable points={points} />
                 </div>
             </div>
         </div>

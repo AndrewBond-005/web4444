@@ -1,29 +1,17 @@
+// Файл: User.java
 package entity;
 
-import javax.persistence.*;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-@Entity
-@Table(name = "users") public class User implements Serializable {
+public class User implements Serializable {
+    private static final long serialVersionUID = 1L;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @Column(name = "login", unique = true, nullable = false, length = 50)
     private String login;
-
-    @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
-
-    @OneToMany(mappedBy = "user",
-            cascade = CascadeType.ALL,
-            fetch = FetchType.LAZY,
-            orphanRemoval = true)
-    private List<Result> results = new ArrayList<>();
-
+    private transient List<Result> results = new ArrayList<>();
 
     public User() {
     }
@@ -32,7 +20,6 @@ import java.util.List;
         this.login = login;
         this.passwordHash = passwordHash;
     }
-
 
     public Long getId() {
         return id;
@@ -59,18 +46,23 @@ import java.util.List;
     }
 
     public List<Result> getResults() {
+        if (results == null) {
+            results = new ArrayList<>();
+        }
         return results;
     }
 
     public void setResults(List<Result> results) {
         this.results = results;
     }
+
     public void addResult(Result result) {
-        results.add(result);
+        getResults().add(result);
         result.setUser(this);
     }
+
     public void removeResult(Result result) {
-        results.remove(result);
+        getResults().remove(result);
         result.setUser(null);
     }
 
@@ -94,7 +86,7 @@ import java.util.List;
                 "id=" + id +
                 ", username='" + login + '\'' +
                 ", passwordHash='" + passwordHash + '\'' +
-                ", ResultsCount=" + results.size() +
+                ", ResultsCount=" + (results != null ? results.size() : 0) +
                 '}';
     }
 }

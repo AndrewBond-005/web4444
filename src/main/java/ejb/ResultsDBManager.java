@@ -1,26 +1,31 @@
+// Файл: ResultsDBManager.java
 package ejb;
 
 import entity.Result;
 import entity.User;
 
 import javax.ejb.Stateless;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-import javax.persistence.TypedQuery;
+import java.io.*;
+import java.nio.file.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static util.Checker.check;
 
 @Stateless
 public class ResultsDBManager {
 
-    @PersistenceContext
-    private EntityManager em;
+    private static final String RESULTS_DIR = "results/";
+
+    public ResultsDBManager() {
+        createResultsDirectory();
+    }
 
     public Result checkPoint(double x, double y, double r, User user) {
         Result result = new Result();
-        long time=  System.currentTimeMillis();
+        long time = System.currentTimeMillis();
         boolean hit = check(x, y, r);
         result.setExecutionTime((int) (System.currentTimeMillis() - time));
         result.setX(x);
@@ -29,48 +34,72 @@ public class ResultsDBManager {
         result.setResult(hit);
         result.setTimestamp(LocalDateTime.now());
         result.setUser(user);
-        em.persist(result);
+        result.setId(generateResultId());
+
+        saveResultToFile(result, user);
         return result;
     }
 
-
     public List<Result> getChecksByUser(User user) {
-        TypedQuery<Result> query = em.createQuery(
-                "SELECT p FROM Result p " +
-                        "WHERE p.user.id = :userId " +
-                        "ORDER BY p.timestamp DESC",
-                Result.class
-        );
-        query.setParameter("userId", user.getId());
-
-        return query.getResultList();
+        return loadUserResults(user).stream()
+                .sorted((r1, r2) -> r2.getTimestamp().compareTo(r1.getTimestamp()))
+                .collect(Collectors.toList());
     }
-
-
-//    public List<Result> getChecksByUserBetter(User user) {
-//        TypedQuery<Result> query = em.createQuery(
-//                "SELECT p FROM Result p " +
-//                        "WHERE p.user = :user " +
-//                        "ORDER BY p.timestamp DESC",
-//                Result.class);
-//        query.setParameter("user", user);
-//
-//        return query.getResultList();
-//    }
-//
-//
-//    public List<Result> getChecksByUserNamedQuery(User user) {
-//        return em.createQuery("SELECT p FROM Result p WHERE p.user = :user", Result.class)
-//                .setParameter("user", user).getResultList();
-//    }
-
-
 
     public void clearHistory(User user) {
-        em.createQuery("DELETE FROM Result p WHERE p.user = :user")
-                .setParameter("user", user)
-                .executeUpdate();
+        String userResultsFile = getResultsFilePath(user);
+        try {
+            Files.deleteIfExists(Paths.get(userResultsFile));
+        } catch (IOException e) {
+            System.err.println("Ошибка удаления истории: " + e.getMessage());
+        }
     }
 
+    private String getResultsFilePath(User user) {
+        return RESULTS_DIR + "results_user_" + user.getId() + ".dat";
+    }
 
+    private void createResultsDirectory() {
+        try {
+            Files.createDirectories(Paths.get(RESULTS_DIR));
+        } catch (IOException e) {
+            System.err.println("Ошибка создания директории: " + e.getMessage());
+        }
+    }
+
+    private void saveResultToFile(Result result, User user) {
+        String filePath = getResultsFilePath(user);
+        List<Result> userResults = loadUserResults(user);
+        userResults.add(result);
+
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(filePath))) {
+            oos.writeObject(userResults);
+        } catch (IOException e) {
+            System.err.println("Ошибка сохранения результата: " + e.getMessage());
+            throw new RuntimeException("Ошибка сохранения результата", e);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<Result> loadUserResults(User user) {
+        String filePath = getResultsFilePath(user);
+        List<Result> results = new ArrayList<>();
+
+        try {
+            Path path = Paths.get(filePath);
+            if (Files.exists(path)) {
+                try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(filePath))) {
+                    results = (List<Result>) ois.readObject();
+                }
+            }
+        } catch (IOException | ClassNotFoundException e) {
+            System.err.println("Ошибка загрузки результатов: " + e.getMessage());
+        }
+
+        return results;
+    }
+
+    private Long generateResultId() {
+        return System.nanoTime();
+    }
 }

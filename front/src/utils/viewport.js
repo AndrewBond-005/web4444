@@ -1,3 +1,4 @@
+// utils/viewport.js
 import { useState, useEffect } from 'react';
 
 export const useViewport = () => {
@@ -14,7 +15,12 @@ export const useViewport = () => {
         return () => window.removeEventListener('resize', handleResize);
     }, []);
 
-    return deviceType; // 'mobile' | 'tablet' | 'desktop'
+    return {
+        deviceType,
+        isMobile: deviceType === 'mobile',
+        isTablet: deviceType === 'tablet',
+        isDesktop: deviceType === 'desktop'
+    };
 };
 
 const getDeviceType = (width) => {
