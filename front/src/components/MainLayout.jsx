@@ -16,16 +16,27 @@ function MainLayout() {
 
     const handleCheckPoint = async (x, y, r) => {
         try {
-            const response = await fetch('/lab4/api/points/check', {
+            const response = await fetch('./api/points/check', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: `x=${x}&y=${y}&r=${r}`,
+                headers: {
+                    'Content-Type': 'application/json'  // ← JSON!
+                },
+                body: JSON.stringify({  // ← объект в JSON строку
+                    x: x,
+                    y: y,
+                    r: r
+                }),
                 credentials: 'include'
             });
 
             if (response.ok) {
-                const result = await response.json();
-                setPoints(prev => [result, ...prev]);
+                const responseText = await response.text();
+                try {
+                    const result = JSON.parse(responseText);
+                    setPoints(prev => [result, ...prev]);
+                } catch (parseError) {
+                    console.error('JSON parse error:', parseError, 'Response:', responseText);
+                }
             }
         } catch (error) {
             console.error('Ошибка проверки точки:', error);
@@ -34,11 +45,11 @@ function MainLayout() {
 
     const handleLogout = async () => {
         try {
-            await fetch('/lab4/api/auth/logout', {
+            await fetch('./api/auth/logout', {
                 method: 'POST',
                 credentials: 'include'
             });
-            window.location.href = '/lab4/login';
+            window.location.href = './';
         } catch (error) {
             console.error('Ошибка выхода:', error);
         }
@@ -51,9 +62,10 @@ function MainLayout() {
                     <div>
                         <h1 className="m-0">Лабораторная работа 4</h1>
                         <p className="text-color-secondary m-0 mt-2">
-                            ФИО: Иванов Иван Иванович<br />
-                            Группа: P3212<br />
-                            Вариант: 123456
+                            ФИО: Бондаренко Андрей Владимирович<br/>
+                            Группа: P3215<br/>
+                            Вариант: 300025
+
                         </p>
                     </div>
                     <Button

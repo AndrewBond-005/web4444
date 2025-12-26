@@ -1,4 +1,3 @@
-// Файл: Result.java
 package entity;
 
 import java.io.Serializable;
@@ -17,9 +16,12 @@ public class Result implements Serializable {
     private transient User user;
 
     public Result() {
+        this.timestamp = LocalDateTime.now();
+        this.id = System.currentTimeMillis();
     }
 
     public Result(Double x, Double y, Double r, Boolean result, Integer executionTime, User user) {
+        this();
         this.x = x;
         this.y = y;
         this.r = r;
@@ -28,79 +30,42 @@ public class Result implements Serializable {
         this.user = user;
     }
 
-    public Long getId() {
-        return id;
-    }
+    // Геттеры и сеттеры остаются без изменений
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public Double getX() { return x; }
+    public void setX(Double x) { this.x = x; }
 
-    public Double getX() {
-        return x;
-    }
+    public Double getY() { return y; }
+    public void setY(Double y) { this.y = y; }
 
-    public void setX(Double x) {
-        this.x = x;
-    }
+    public Double getR() { return r; }
+    public void setR(Double r) { this.r = r; }
 
-    public Double getY() {
-        return y;
-    }
+    public Boolean getResult() { return result; }
+    public void setResult(Boolean result) { this.result = result; }
 
-    public void setY(Double y) {
-        this.y = y;
-    }
+    public Integer getExecutionTime() { return executionTime; }
+    public void setExecutionTime(Integer executionTime) { this.executionTime = executionTime; }
 
-    public Double getR() {
-        return r;
-    }
+    public LocalDateTime getTimestamp() { return timestamp; }
+    public void setTimestamp(LocalDateTime timestamp) { this.timestamp = timestamp; }
 
-    public void setR(Double r) {
-        this.r = r;
-    }
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
 
-    public Boolean getResult() {
-        return result;
-    }
-
-    public Boolean isResult() {
-        return result;
-    }
-
-    public void setResult(Boolean result) {
-        this.result = result;
-    }
-
-    public Integer getExecutionTime() {
-        return executionTime;
-    }
-
-    public LocalDateTime getTimestamp() {
-        return timestamp;
-    }
-
-    public void setExecutionTime(Integer executionTime) {
-        this.executionTime = executionTime;
-    }
-
-    public void setTimestamp(LocalDateTime timestamp) {
-        this.timestamp = timestamp;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public void setUser(User user) {
-        this.user = user;
+    // Вспомогательные методы
+    public String getFormattedTime() {
+        return timestamp != null ?
+                timestamp.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) :
+                "";
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-
         Result that = (Result) o;
         return id != null && id.equals(that.id);
     }
@@ -118,7 +83,7 @@ public class Result implements Serializable {
                 ", y=" + y +
                 ", r=" + r +
                 ", result=" + result +
-                ", ExecutionTime=" + executionTime +
+                ", executionTime=" + executionTime +
                 ", timestamp=" + timestamp +
                 ", userId=" + (user != null ? user.getId() : "null") +
                 '}';

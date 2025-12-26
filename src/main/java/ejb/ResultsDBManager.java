@@ -1,105 +1,79 @@
-// Файл: ResultsDBManager.java
 package ejb;
 
 import entity.Result;
 import entity.User;
+import storage.ResultsStorage;
 
+import javax.ejb.EJB;
 import javax.ejb.Stateless;
-import java.io.*;
-import java.nio.file.*;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import static util.Checker.check;
 
 @Stateless
 public class ResultsDBManager {
 
-    private static final String RESULTS_DIR = "results/";
+    @EJB
+    private ResultsStorage resultsStorage;
 
-    public ResultsDBManager() {
-        createResultsDirectory();
-    }
-
+    /**
+     * Проверить точку и сохранить результат
+     */
     public Result checkPoint(double x, double y, double r, User user) {
-        Result result = new Result();
-        long time = System.currentTimeMillis();
+        // Замеряем время выполнения
+        long startTime = System.nanoTime();
         boolean hit = check(x, y, r);
-        result.setExecutionTime((int) (System.currentTimeMillis() - time));
-        result.setX(x);
-        result.setY(y);
-        result.setR(r);
-        result.setResult(hit);
-        result.setTimestamp(LocalDateTime.now());
-        result.setUser(user);
-        result.setId(generateResultId());
+        long executionTime = (System.nanoTime() - startTime) / 1000; // в микросекундах
 
-        saveResultToFile(result, user);
+        // Создаем результат
+        Result result = new Result(x, y, r, hit, (int)executionTime, user);
+        result.setTimestamp(LocalDateTime.now());
+
+        // Сохраняем в хранилище
+        resultsStorage.saveResult(result);
+
+        // Логируем для отладки
+        System.out.println("Point checked: " + result);
+        System.out.println("Execution time: " + executionTime + " µs");
+
         return result;
     }
 
+    /**
+     * Получить историю проверок пользователя
+     */
     public List<Result> getChecksByUser(User user) {
-        return loadUserResults(user).stream()
-                .sorted((r1, r2) -> r2.getTimestamp().compareTo(r1.getTimestamp()))
-                .collect(Collectors.toList());
-    }
-
-    public void clearHistory(User user) {
-        String userResultsFile = getResultsFilePath(user);
-        try {
-            Files.deleteIfExists(Paths.get(userResultsFile));
-        } catch (IOException e) {
-            System.err.println("Ошибка удаления истории: " + e.getMessage());
+        if (user == null) {
+            System.out.println("Attempt to get history for null user");
+            return List.of();
         }
-    }
 
-    private String getResultsFilePath(User user) {
-        return RESULTS_DIR + "results_user_" + user.getId() + ".dat";
-    }
-
-    private void createResultsDirectory() {
-        try {
-            Files.createDirectories(Paths.get(RESULTS_DIR));
-        } catch (IOException e) {
-            System.err.println("Ошибка создания директории: " + e.getMessage());
-        }
-    }
-
-    private void saveResultToFile(Result result, User user) {
-        String filePath = getResultsFilePath(user);
-        List<Result> userResults = loadUserResults(user);
-        userResults.add(result);
-
-        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(filePath))) {
-            oos.writeObject(userResults);
-        } catch (IOException e) {
-            System.err.println("Ошибка сохранения результата: " + e.getMessage());
-            throw new RuntimeException("Ошибка сохранения результата", e);
-        }
-    }
-
-    @SuppressWarnings("unchecked")
-    private List<Result> loadUserResults(User user) {
-        String filePath = getResultsFilePath(user);
-        List<Result> results = new ArrayList<>();
-
-        try {
-            Path path = Paths.get(filePath);
-            if (Files.exists(path)) {
-                try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(filePath))) {
-                    results = (List<Result>) ois.readObject();
-                }
-            }
-        } catch (IOException | ClassNotFoundException e) {
-            System.err.println("Ошибка загрузки результатов: " + e.getMessage());
-        }
+        List<Result> results = resultsStorage.getResultsByUser(user);
+        System.out.println("Returning " + results.size() + " results for user " +
+                (user.getId() != null ? user.getId() : "null"));
 
         return results;
     }
 
-    private Long generateResultId() {
-        return System.nanoTime();
+    /**
+     * Очистить историю пользователя
+     */
+    public void clearHistory(User user) {
+        if (user == null) {
+            System.out.println("Attempt to clear history for null user");
+            return;
+        }
+
+        resultsStorage.clearUserHistory(user);
+        System.out.println("History cleared for user " +
+                (user.getId() != null ? user.getId() : "null"));
+    }
+
+    /**
+     * Получить количество результатов пользователя
+     */
+    public int getResultsCount(User user) {
+        return resultsStorage.getResultsCount(user);
     }
 }

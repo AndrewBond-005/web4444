@@ -31,8 +31,8 @@ function PointForm({ onCheckPoint, currentR, onRChange }) {
         const rNum = parseFloat(currentR);
         if (isNaN(rNum)) {
             newErrors.r = 'R должно быть числом';
-        } else if (rNum < -5 || rNum > 5) {
-            newErrors.r = 'R должен быть от -5 до 5';
+        } else if (rNum <= 0 || rNum > 5) {
+            newErrors.r = 'R должен быть от 0 до 5';
         }
         return newErrors;
     };
@@ -65,7 +65,7 @@ function PointForm({ onCheckPoint, currentR, onRChange }) {
     };
 
     return (
-        <Card title="Проверка точки" className="h-full">
+        <Card title="Поставить точку" className="h-full">
             <form onSubmit={handleSubmit} className="point-form p-fluid">
                 {/* Поле X */}
                 <div className="field mb-4">

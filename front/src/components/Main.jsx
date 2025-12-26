@@ -1,6 +1,7 @@
 import Canvas from "./GraphCanvas";
 import PointForm from "./PointForm";
 import {useEffect, useState} from "react";
+import ResultsTable from "./ResultsTable";
 
 function Main() {
     const [currentR, setCurrentR] = useState(3);
@@ -9,14 +10,14 @@ function Main() {
 
     // Просто загружаем историю
     useEffect(() => {
-        fetch('/api/points/history')
+        fetch('./api/points/history')
             .then(r => r.json())
             .then(setPoints);
     }, []);
 
     // Простая функция проверки
     const checkPoint = async (x, y) => {
-        const response = await fetch('/api/points/check', {
+        const response = await fetch('./api/points/check', {
             method: 'POST',
             headers: {'Content-Type': 'application/x-www-form-urlencoded'},
             body: `x=${x}&y=${y}&r=${currentR}`
@@ -28,7 +29,7 @@ function Main() {
 
     // Простой выход
     const logout = () => {
-        fetch('/api/auth/logout');
+        fetch('./api/auth/logout');
         window.location = '/login';
     };
 
@@ -53,3 +54,4 @@ function Main() {
         </div>
     );
 }
+export default Main;

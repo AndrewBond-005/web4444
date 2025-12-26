@@ -6,7 +6,7 @@ import { ProgressSpinner } from 'primereact/progressspinner';
 import { Card } from 'primereact/card';
 import { Tag } from 'primereact/tag';
 
-function ResultsTable({ points, loading, onClear }) {
+function ResultsTable({ points }) {
     const hitBodyTemplate = (rowData) => {
         return (
             <Tag
@@ -26,22 +26,20 @@ function ResultsTable({ points, loading, onClear }) {
     };
 
     const dateBodyTemplate = (rowData) => {
-        return new Date(rowData.timestamp).toLocaleDateString();
+        return rowData
     };
 
     return (
         <Card
-            title="История проверок"
+            title="Результаты"
             className="h-full"
             header={
                 <div className="flex justify-content-between align-items-center">
-                    <span>Всего точек: {points.length}</span>
                     {points.length > 0 && (
                         <Button
                             label="Очистить"
                             icon="pi pi-trash"
                             severity="danger"
-                            onClick={onClear}
                             size="small"
                             outlined
                         />
@@ -51,21 +49,18 @@ function ResultsTable({ points, loading, onClear }) {
         >
             <DataTable
                 value={points}
-                paginator
-                rows={5}
-                rowsPerPageOptions={[5, 10, 20]}
-                emptyMessage="Нет данных о проверках"
                 className="p-datatable-sm"
             >
-                <Column field="x" header="X" sortable style={{ width: '15%' }} />
-                <Column field="y" header="Y" sortable style={{ width: '15%' }} />
-                <Column field="r" header="R" sortable style={{ width: '15%' }} />
-                <Column field="hit" header="Результат" body={hitBodyTemplate} sortable style={{ width: '25%' }} />
-                <Column field="timestamp" header="Дата" body={dateBodyTemplate} sortable style={{ width: '15%' }} />
-                <Column field="timestamp" header="Время" body={timeBodyTemplate} sortable style={{ width: '15%' }} />
+                <Column field="x" header="X"  style={{ width: '15%' }} />
+                <Column field="y" header="Y"  style={{ width: '15%' }} />
+                <Column field="r" header="R"  style={{ width: '15%' }} />
+                <Column field="hit" header="Результат" body={hitBodyTemplate}  style={{ width: '25%' }} />
+                <Column field="time" header="Дата" body={(rowData) =>
+                    `${rowData.time}`}  style={{ width: '15%' }} />
+                <Column field="checkTime" header="Время выполнения (мкс)" body={(rowData) =>
+                    `${rowData.checkTime}`}  style={{ width: '15%' }} />
             </DataTable>
         </Card>
     );
 }
-
 export default ResultsTable;

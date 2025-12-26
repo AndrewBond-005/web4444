@@ -11,9 +11,12 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.text.SimpleDateFormat;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
-
+import javax.json.Json;
+import javax.json.JsonArrayBuilder;
+import javax.json.JsonObjectBuilder;
 @Path("/points")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
@@ -21,6 +24,7 @@ public class ResultManager {
 
     @EJB
     private ResultsDBManager resultsDBManager;
+    private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     @POST
     @Path("/check")
@@ -40,9 +44,11 @@ public class ResultManager {
             Result result = resultsDBManager.checkPoint(
                     request.getX(), request.getY(), request.getR(), user
             );
+
             return Response.ok(toJson(result)).build();
 
         } catch (Exception e) {
+            e.printStackTrace();
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                     .entity("{\"error\": \"Server error: " + e.getMessage() + "\"}")
                     .build();
@@ -96,7 +102,7 @@ public class ResultManager {
         }
 
         // R: -5 ... 5
-        if (request.getR() < -5 || request.getR() > 5) {
+        if (request.getR() <= 0 || request.getR() > 5) {
             return false;
         }
 
@@ -105,19 +111,21 @@ public class ResultManager {
 
     // Преобразование Result в JSON строку
     private String toJson(Result result) {
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        String time = sdf.format(result.getTimestamp());
+        String time = "";
+        if (result.getTimestamp() != null) {
+            time = formatter.format(result.getTimestamp());
+        }
 
-        return String.format(
-                "{\"id\": %d, \"x\": %.2f, \"y\": %.2f, \"r\": %.2f, " +
-                        "\"hit\": %s, \"checkTime\": \"%s\"}",
-                result.getId(),
-                result.getX(),
-                result.getY(),
-                result.getR(),
-                result.getResult(),
-                time
-        );
+        JsonObjectBuilder jsonBuilder = Json.createObjectBuilder()
+                .add("id", result.getId())
+                .add("x", result.getX())
+                .add("y", result.getY())
+                .add("r", result.getR())
+                .add("hit", result.getResult())
+                .add("checkTime", result.getExecutionTime().toString())
+                .add("time", time);
+
+        return jsonBuilder.build().toString();
     }
 
     // Вспомогательный класс для приёма JSON

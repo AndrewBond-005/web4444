@@ -5,30 +5,26 @@
          http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd"
          version="4.0">
 
-    <!-- 1. Включаем поддержку CDI (нужно для @EJB инъекций) -->
-    <context-param>
-        <param-name>javax.faces.ENABLE_CDI_RESOLVER</param-name>
-        <param-value>true</param-value>
-    </context-param>
+    <display-name>Web4</display-name>
 
-    <!-- 5. Приветственная страница (index.html от React) -->
-    <welcome-file-list>
-        <welcome-file>index.html</welcome-file>
-    </welcome-file-list>
+    <!-- Критично для SPA: все 404 ошибки перенаправляем на index.html -->
+    <error-page>
+        <error-code>404</error-code>
+        <location>/index.html</location>
+    </error-page>
+
+    <!-- REST API -->
     <servlet>
         <servlet-name>javax.ws.rs.core.Application</servlet-name>
         <load-on-startup>1</load-on-startup>
     </servlet>
-
     <servlet-mapping>
         <servlet-name>javax.ws.rs.core.Application</servlet-name>
         <url-pattern>/api/*</url-pattern>
     </servlet-mapping>
 
-    <!-- 6. Обработка ошибок -->
-    <error-page>
-        <error-code>404</error-code>
-        <location>/index.html</location> <!-- React router обработает -->
-    </error-page>
-
+    <!-- Welcome file -->
+    <welcome-file-list>
+        <welcome-file>index.html</welcome-file>
+    </welcome-file-list>
 </web-app>

@@ -1,11 +1,10 @@
 package rest;
 
-import ejb.UserDBManager;
 import entity.User;
+import ejb.UserDBManager;
 
 import javax.ejb.EJB;
 import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
 import javax.ws.rs.*;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
@@ -22,82 +21,125 @@ public class AuthManager {
     @POST
     @Path("/login")
     public Response login(LoginRequest request, @Context HttpServletRequest httpRequest) {
-        // 1. Проверяем входные данные
-        if (request.getUsername() == null || request.getPassword() == null) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"Username and password required\"}")
+        try {
+            System.out.println("Login attempt: " + request.username);
+
+            if (request.username == null || request.username.trim().isEmpty() ||
+                    request.password == null || request.password.trim().isEmpty()) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("{\"error\": \"Заполните все поля\"}")
+                        .build();
+            }
+
+            User user = userDBManager.authenticate(request.username, request.password);
+
+            if (user == null) {
+                return Response.status(Response.Status.UNAUTHORIZED)
+                        .entity("{\"error\": \"Неверный логин или пароль\"}")
+                        .build();
+            }
+
+            // Создаем сессию
+            httpRequest.getSession().setAttribute("user", user);
+            System.out.println("User logged in: " + user.getLogin());
+
+            return Response.ok("{\"success\": true, \"username\": \"" + user.getLogin() + "\"}")
+                    .build();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity("{\"error\": \"Server error\"}")
                     .build();
         }
-
-        // 2. Пытаемся аутентифицировать
-        User user = userDBManager.authenticate(request.getUsername(), request.getPassword());
-
-        if (user != null) {
-            // 3. Сохраняем пользователя в сессии
-            HttpSession session = httpRequest.getSession(true);
-            session.setAttribute("user", user);
-            session.setMaxInactiveInterval(30 * 60); // 30 минут
-
-            // 4. Возвращаем успех
-            return Response.ok()
-                    .entity("{\"success\": true, \"username\": \"" +
-                            user.getLogin() + "\", \"userId\": " +
-                            user.getId() + "}")
-                    .build();
-        } else {
-            // 5. Неправильные данные
-            return Response.status(Response.Status.UNAUTHORIZED)
-                    .entity("{\"error\": \"Invalid username or password\"}")
-                    .build();
-        }
-    }
-
-    @POST
-    @Path("/logout")
-    public Response logout(@Context HttpServletRequest httpRequest) {
-        HttpSession session = httpRequest.getSession(false);
-        if (session != null) {
-            session.invalidate();
-        }
-        return Response.ok("{\"success\": true}").build();
-    }
-
-    @GET
-    @Path("/current")
-    public Response getCurrentUser(@Context HttpServletRequest httpRequest) {
-        User user = (User) httpRequest.getSession().getAttribute("user");
-        if (user != null) {
-            return Response.ok()
-                    .entity("{\"username\": \"" + user.getLogin() +
-                            "\", \"userId\": " + user.getId() + "}")
-                    .build();
-        }
-        return Response.status(Response.Status.UNAUTHORIZED).build();
     }
 
     @POST
     @Path("/register")
-    public Response register(LoginRequest request) {
+    public Response register(LoginRequest request, @Context HttpServletRequest httpRequest) {
         try {
-            User user = userDBManager.register(request.getUsername(), request.getPassword());
-            return Response.ok()
-                    .entity("{\"success\": true, \"username\": \"" +
-                            user.getLogin() + "\", \"userId\": " +
-                            user.getId() + "}")
+            System.out.println("Register attempt: " + request.username);
+
+            if (request.username == null || request.username.trim().isEmpty()) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("{\"error\": \"Логин не может быть пустым\"}")
+                        .build();
+            }
+
+            if (request.password == null || request.password.trim().isEmpty()) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("{\"error\": \"Пароль не может быть пустым\"}")
+                        .build();
+            }
+
+            if (request.password.length() < 3) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("{\"error\": \"Пароль должен быть не менее 3 символов\"}")
+                        .build();
+            }
+
+            // Регистрируем пользователя
+            User newUser = userDBManager.register(request.username, request.password);
+
+            // Автоматически логиним после регистрации
+            httpRequest.getSession().setAttribute("user", newUser);
+
+            System.out.println("User registered and logged in: " + newUser.getLogin());
+
+            return Response.ok("{\"success\": true, \"username\": \"" + newUser.getLogin() + "\"}")
                     .build();
-        } catch (Exception e) {
+
+        } catch (IllegalArgumentException e) {
+            // Обрабатываем ошибки валидации
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("{\"error\": \"" + e.getMessage() + "\"}")
+                    .build();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity("{\"error\": \"Server error\"}")
                     .build();
         }
     }
 
+    @GET
+    @Path("/logout")
+    public Response logout(@Context HttpServletRequest httpRequest) {
+        try {
+            httpRequest.getSession().invalidate();
+            return Response.ok("{\"success\": true}")
+                    .build();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity("{\"error\": \"Server error\"}")
+                    .build();
+        }
+    }
+
+    @GET
+    @Path("/check")
+    public Response checkAuth(@Context HttpServletRequest httpRequest) {
+        try {
+            User user = (User) httpRequest.getSession().getAttribute("user");
+            if (user != null) {
+                return Response.ok("{\"authenticated\": true, \"username\": \"" + user.getLogin() + "\"}")
+                        .build();
+            } else {
+                return Response.ok("{\"authenticated\": false}")
+                        .build();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity("{\"error\": \"Server error\"}")
+                    .build();
+        }
+    }
+
+    // Вспомогательный класс для запросов
     public static class LoginRequest {
-        private String username;
-        private String password;
-        public String getUsername() { return username; }
-        public void setUsername(String username) { this.username = username; }
-        public String getPassword() { return password; }
-        public void setPassword(String password) { this.password = password; }
+        public String username;
+        public String password;
     }
 }
