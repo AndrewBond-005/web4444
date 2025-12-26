@@ -14,6 +14,46 @@ function MainLayout() {
     const [points, setPoints] = useState([]);
     const [loading, setLoading] = useState(false);
 
+    useEffect(() => {
+        loadHistory();
+    }, []);
+    const loadHistory = async () => {
+        try {
+            setLoading(true);
+            const response = await fetch('./api/points/history', {
+                method: 'GET',
+                credentials: 'include'
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                setPoints(data);
+                console.log('History loaded:', data.length, 'points');
+            } else if (response.status === 401) {
+                // Не авторизован - редирект на логин
+                window.location.href = './';
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки истории:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+    const handleClearHistory = async () => {
+        try {
+            const response = await fetch('./api/points/clear', {
+                method: 'DELETE',
+                credentials: 'include'
+            });
+
+            if (response.ok) {
+                setPoints([]); // Очищаем локальное состояние
+                console.log('History cleared');
+            }
+        } catch (error) {
+            console.error('Ошибка очистки истории:', error);
+        }
+    };
     const handleCheckPoint = async (x, y, r) => {
         try {
             const response = await fetch('./api/points/check', {
@@ -103,7 +143,11 @@ function MainLayout() {
 
                 {/* Таблица */}
                 <div className="col-12 lg:col-4">
-                    <ResultsTable points={points} />
+                    <ResultsTable
+                        points={points}
+                        onClearHistory={handleClearHistory}
+                        loading={loading}
+                    />
                 </div>
             </div>
         </div>

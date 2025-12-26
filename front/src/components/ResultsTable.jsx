@@ -6,7 +6,7 @@ import { ProgressSpinner } from 'primereact/progressspinner';
 import { Card } from 'primereact/card';
 import { Tag } from 'primereact/tag';
 
-function ResultsTable({ points }) {
+function ResultsTable({ points, onClearHistory }) {
     const hitBodyTemplate = (rowData) => {
         return (
             <Tag
@@ -37,11 +37,12 @@ function ResultsTable({ points }) {
                 <div className="flex justify-content-between align-items-center">
                     {points.length > 0 && (
                         <Button
-                            label="Очистить"
+                            label="Очистить историю"
                             icon="pi pi-trash"
                             severity="danger"
                             size="small"
                             outlined
+                            onClick={onClearHistory}
                         />
                     )}
                 </div>
