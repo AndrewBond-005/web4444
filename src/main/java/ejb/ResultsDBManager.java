@@ -2,10 +2,11 @@ package ejb;
 
 import entity.Result;
 import entity.User;
-import storage.ResultsStorage;
 
-import javax.ejb.EJB;
 import javax.ejb.Stateless;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.persistence.TypedQuery;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -14,66 +15,62 @@ import static util.Checker.check;
 @Stateless
 public class ResultsDBManager {
 
-    @EJB
-    private ResultsStorage resultsStorage;
+    @PersistenceContext
+    private EntityManager em;
 
-    /**
-     * Проверить точку и сохранить результат
-     */
     public Result checkPoint(double x, double y, double r, User user) {
-        // Замеряем время выполнения
-        long startTime = System.nanoTime();
+        Result result = new Result();
+        long time=  System.currentTimeMillis();
         boolean hit = check(x, y, r);
-        long executionTime = (System.nanoTime() - startTime) / 1000; // в микросекундах
-
-        // Создаем результат
-        Result result = new Result(x, y, r, hit, (int)executionTime, user);
+        result.setExecutionTime((int) (System.currentTimeMillis() - time));
+        result.setX(x);
+        result.setY(y);
+        result.setR(r);
+        result.setResult(hit);
         result.setTimestamp(LocalDateTime.now());
-
-        // Сохраняем в хранилище
-        resultsStorage.saveResult(result);
-
-        // Логируем для отладки
-        System.out.println("Point checked: " + result);
-        System.out.println("Execution time: " + executionTime + " µs");
-
+        result.setUser(user);
+        em.persist(result);
         return result;
     }
 
-    /**
-     * Получить историю проверок пользователя
-     */
+
     public List<Result> getChecksByUser(User user) {
-        if (user == null) {
-            System.out.println("Attempt to get history for null user");
-            return List.of();
-        }
+        TypedQuery<Result> query = em.createQuery(
+                "SELECT p FROM Result p " +
+                        "WHERE p.user.id = :userId " +
+                        "ORDER BY p.timestamp DESC",
+                Result.class
+        );
+        query.setParameter("userId", user.getId());
 
-        List<Result> results = resultsStorage.getResultsByUser(user);
-        System.out.println("Returning " + results.size() + " results for user " +
-                (user.getId() != null ? user.getId() : "null"));
-
-        return results;
+        return query.getResultList();
     }
 
-    /**
-     * Очистить историю пользователя
-     */
+
+//    public List<Result> getChecksByUserBetter(User user) {
+//        TypedQuery<Result> query = em.createQuery(
+//                "SELECT p FROM Result p " +
+//                        "WHERE p.user = :user " +
+//                        "ORDER BY p.timestamp DESC",
+//                Result.class);
+//        query.setParameter("user", user);
+//
+//        return query.getResultList();
+//    }
+//
+//
+//    public List<Result> getChecksByUserNamedQuery(User user) {
+//        return em.createQuery("SELECT p FROM Result p WHERE p.user = :user", Result.class)
+//                .setParameter("user", user).getResultList();
+//    }
+
+
+
     public void clearHistory(User user) {
-        if (user == null) {
-            System.out.println("Attempt to clear history for null user");
-            return;
-        }
-
-        resultsStorage.clearUserHistory(user);
-        System.out.println("History cleared for user " +
-                (user.getId() != null ? user.getId() : "null"));
+        em.createQuery("DELETE FROM Result p WHERE p.user = :user")
+                .setParameter("user", user)
+                .executeUpdate();
     }
 
-    /**
-     * Получить количество результатов пользователя
-     */
-    public int getResultsCount(User user) {
-        return resultsStorage.getResultsCount(user);
-    }
+
 }

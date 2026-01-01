@@ -49,6 +49,7 @@ public class ResultManager {
 
         } catch (Exception e) {
             e.printStackTrace();
+            System.out.println(e.getMessage());
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                     .entity("{\"error\": \"Server error: " + e.getMessage() + "\"}")
                     .build();
