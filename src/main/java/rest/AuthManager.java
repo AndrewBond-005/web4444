@@ -23,7 +23,6 @@ public class AuthManager {
     public Response login(LoginRequest request, @Context HttpServletRequest httpRequest) {
         try {
             System.out.println("Login attempt: " + request.username);
-
             if (request.username == null || request.username.trim().isEmpty() ||
                     request.password == null || request.password.trim().isEmpty()) {
                 return Response.status(Response.Status.BAD_REQUEST)
@@ -32,7 +31,6 @@ public class AuthManager {
             }
 
             User user = userDBManager.authenticate(request.username, request.password);
-
             if (user == null) {
                 return Response.status(Response.Status.UNAUTHORIZED)
                         .entity("{\"error\": \"Неверный логин или пароль\"}")
@@ -61,26 +59,25 @@ public class AuthManager {
             System.out.println("Register attempt: " + request.username);
 
             if (request.username == null || request.username.trim().isEmpty()) {
+                System.out.println("username is null or empty");
                 return Response.status(Response.Status.BAD_REQUEST)
-                        .entity("{\"error\": \"Логин не может быть пустым\"}")
-                        .build();
+                        .entity("{\"error\": \"Логин не может быть пустым\"}").build();
             }
-
             if (request.password == null || request.password.trim().isEmpty()) {
+                System.out.println("password is null or empty");
                 return Response.status(Response.Status.BAD_REQUEST)
-                        .entity("{\"error\": \"Пароль не может быть пустым\"}")
-                        .build();
+                        .entity("{\"error\": \"Пароль не может быть пустым\"}").build();
             }
 
             if (request.password.length() < 3) {
+                System.out.println("password is too short");
                 return Response.status(Response.Status.BAD_REQUEST)
-                        .entity("{\"error\": \"Пароль должен быть не менее 3 символов\"}")
-                        .build();
+                        .entity("{\"error\": \"Пароль должен быть не менее 3 символов\"}").build();
             }
-
+            System.out.println("register attempt: " + request.username);
             // Регистрируем пользователя
             User newUser = userDBManager.register(request.username, request.password);
-
+            System.out.println("register finishs - starting setting session attributes");
             // Автоматически логиним после регистрации
             httpRequest.getSession().setAttribute("user", newUser);
 
@@ -106,7 +103,7 @@ public class AuthManager {
     @Path("/logout")
     public Response logout(@Context HttpServletRequest httpRequest) {
         try {
-            httpRequest.getSession().invalidate();
+            httpRequest.getSession().setAttribute("user", null);
             return Response.ok("{\"success\": true}")
                     .build();
         } catch (Exception e) {

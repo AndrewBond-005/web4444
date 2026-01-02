@@ -20,9 +20,8 @@ public class ResultsDBManager {
 
     public Result checkPoint(double x, double y, double r, User user) {
         Result result = new Result();
-        long time=  System.currentTimeMillis();
         boolean hit = check(x, y, r);
-        result.setExecutionTime((int) (System.currentTimeMillis() - time));
+        result.setExecutionTime(0);
         result.setX(x);
         result.setY(y);
         result.setR(r);

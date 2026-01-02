@@ -18,8 +18,8 @@ import javax.json.Json;
 import javax.json.JsonArrayBuilder;
 import javax.json.JsonObjectBuilder;
 @Path("/points")
-@Produces(MediaType.APPLICATION_JSON)
-@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON + ";charset=UTF-8")
+@Consumes(MediaType.APPLICATION_JSON + ";charset=UTF-8")
 public class ResultManager {
 
     @EJB
@@ -28,28 +28,34 @@ public class ResultManager {
 
     @POST
     @Path("/check")
-    @Produces(MediaType.APPLICATION_JSON + ";charset=UTF-8")
-    @Consumes(MediaType.APPLICATION_JSON + ";charset=UTF-8")
     public Response checkPoint(PointRequest request, @Context HttpServletRequest httpRequest) {
+        long startTime = System.nanoTime();
+        System.out.println("need to check point");
         User user = (User) httpRequest.getSession().getAttribute("user");
         if (user == null) {
+            System.out.println("user is null");
             return Response.status(Response.Status.UNAUTHORIZED)
                     .entity("{\"error\": \"Not authenticated\"}")
                     .build();
         }
         if (!isValid(request)) {
+            System.out.println("request is invalid");
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("{\"error\": \"Invalid parameters\"}")
                     .build();
         }
         try {
+            System.out.println("user is valid");
             Result result = resultsDBManager.checkPoint(
                     request.getX(), request.getY(), request.getR(), user
             );
-
+            result.setExecutionTime((int) (System.nanoTime() - startTime)/1000);
+            System.out.println(result.getExecutionTime());
+            System.out.println("ok, send answer");
             return Response.ok(toJson(result)).build();
 
         } catch (Exception e) {
+            System.out.println("error");
             e.printStackTrace();
             System.out.println("=========="+'\n'+e.getMessage());
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
@@ -61,32 +67,33 @@ public class ResultManager {
     @GET
     @Path("/history")
     public Response getHistory(@Context HttpServletRequest httpRequest) {
+        System.out.println("need to get history");
         User user = (User) httpRequest.getSession().getAttribute("user");
         if (user == null) {
+            System.out.println("user is null");
             return Response.status(Response.Status.UNAUTHORIZED).build();
         }
-
         List<Result> results = resultsDBManager.getChecksByUser(user);
-
         // Преобразуем в JSON
         String json = results.stream()
                 .map(this::toJson)
                 .collect(Collectors.joining(", ", "[", "]"));
-
+        System.out.println("users results:");
         return Response.ok(json).build();
     }
 
     @DELETE
     @Path("/clear")
-    @Produces(MediaType.APPLICATION_JSON + ";charset=UTF-8")
-    @Consumes(MediaType.APPLICATION_JSON + ";charset=UTF-8")
     public Response clearHistory(@Context HttpServletRequest httpRequest) {
+        System.out.println("need to clear history");
         User user = (User) httpRequest.getSession().getAttribute("user");
         if (user == null) {
+            System.out.println("user is null");
             return Response.status(Response.Status.UNAUTHORIZED).build();
         }
-
+        System.out.println("user is valid");
         resultsDBManager.clearHistory(user);
+        System.out.println("history cleared");
         return Response.ok("{\"success\": true}").build();
     }
 
@@ -120,7 +127,7 @@ public class ResultManager {
         if (result.getTimestamp() != null) {
             time = formatter.format(result.getTimestamp());
         }
-
+        System.out.println("time==="+result.getExecutionTime().toString());
         JsonObjectBuilder jsonBuilder = Json.createObjectBuilder()
                 .add("id", result.getId())
                 .add("x", result.getX())

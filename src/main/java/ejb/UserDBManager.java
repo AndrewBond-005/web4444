@@ -21,7 +21,9 @@ public class UserDBManager {
                         "SELECT u FROM User u WHERE u.login = :login", User.class)
                 .setParameter("login", login).getSingleResult();
         try {
+            System.out.println(user);
             if (hashPassword(password).equals(user.getPasswordHash())) {
+                System.out.println("user ok");
                 return user;
             }
             return null;

@@ -70,6 +70,7 @@ function MainLayout() {
             });
 
             if (response.ok) {
+                console.log("response - ok");
                 const responseText = await response.text();
                 try {
                     const result = JSON.parse(responseText);

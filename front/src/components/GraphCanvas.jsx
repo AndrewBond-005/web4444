@@ -53,7 +53,7 @@ const Canvas = ({ currentR, points = [], onPointClick }) => {
 
         // Обновляем R в состоянии
         setCanvasState(prev => ({ ...prev, R: currentR }));
-    }, [currentR]); // Только при изменении R!
+    }, [currentR,points]); // Только при изменении R!
 
     // 3. При добавлении новой точки - рисуем только её
     useEffect(() => {
