@@ -7,22 +7,22 @@
 
     <display-name>Web4</display-name>
 
-    <!-- КРИТИЧНО: Отключаем валидацию для RESTEasy -->
+    <!-- ВКЛЮЧАЕМ валидацию для RESTEasy -->
     <context-param>
         <param-name>resteasy.validation.enabled</param-name>
+        <param-value>true</param-value>
+    </context-param>
+
+    <context-param>
+        <param-name>resteasy.validation.suppress.path</param-name>
         <param-value>false</param-value>
     </context-param>
 
     <context-param>
-        <param-name>resteasy.disable.providers</param-name>
-        <param-value>org.jboss.resteasy.plugins.validation.ValidatorContextResolver</param-value>
+        <param-name>resteasy.preferJacksonOverJsonB</param-name>
+        <param-value>true</param-value>
     </context-param>
 
-    <!-- Явно отключаем Bean Validation -->
-    <context-param>
-        <param-name>resteasy.use.builtin.providers</param-name>
-        <param-value>false</param-value>
-    </context-param>
     <!-- Критично для SPA: все 404 ошибки перенаправляем на index.html -->
     <error-page>
         <error-code>404</error-code>

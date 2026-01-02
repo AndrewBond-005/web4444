@@ -1,19 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<validation-config xmlns="https://jakarta.ee/xml/ns/validation/configuration"
+<validation-config xmlns="http://xmlns.jcp.org/xml/ns/validation/configuration"
                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                   xsi:schemaLocation="https://jakarta.ee/xml/ns/validation/configuration
-                                       https://jakarta.ee/xml/ns/validation/validation-configuration-3.0.xsd"
-                   version="3.0">
+                   xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/validation/configuration
+                                       http://xmlns.jcp.org/xml/ns/validation/validation-configuration-2.0.xsd"
+                   version="2.0">
 
-    <!-- Отключаем Bean Validation полностью -->
     <default-provider>org.hibernate.validator.HibernateValidator</default-provider>
-
-    <!-- Отключаем интеграцию с CDI -->
-    <property name="jakarta.validation.validation.mode">NONE</property>
-
-    <!-- Отключаем валидацию для методов REST -->
-    <property name="jakarta.validation.validation.mode">NONE</property>
-
-    <!-- Отключаем автоматическое сканирование -->
-    <property name="jakarta.validation.validation.mode">NONE</property>
 </validation-config>

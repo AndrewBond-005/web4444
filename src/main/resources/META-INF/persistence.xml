@@ -18,8 +18,9 @@
             <property name="hibernate.show_sql" value="true"/>
             <property name="hibernate.format_sql" value="true"/>
 
-            <!-- Отключаем валидацию временно -->
-            <property name="javax.persistence.validation.mode" value="none"/>
+            <property name="javax.persistence.validation.mode" value="auto"/>
+            <property name="hibernate.validator.apply_to_ddl" value="true"/>
+            <property name="hibernate.validator.autoregister_listeners" value="true"/>
 
             <!-- Для PostgreSQL важно указать -->
             <property name="hibernate.default_schema" value="s465259"/>

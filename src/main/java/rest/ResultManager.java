@@ -28,6 +28,8 @@ public class ResultManager {
 
     @POST
     @Path("/check")
+    @Produces(MediaType.APPLICATION_JSON + ";charset=UTF-8")
+    @Consumes(MediaType.APPLICATION_JSON + ";charset=UTF-8")
     public Response checkPoint(PointRequest request, @Context HttpServletRequest httpRequest) {
         User user = (User) httpRequest.getSession().getAttribute("user");
         if (user == null) {
@@ -49,7 +51,7 @@ public class ResultManager {
 
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println(e.getMessage());
+            System.out.println("=========="+'\n'+e.getMessage());
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                     .entity("{\"error\": \"Server error: " + e.getMessage() + "\"}")
                     .build();
@@ -76,6 +78,8 @@ public class ResultManager {
 
     @DELETE
     @Path("/clear")
+    @Produces(MediaType.APPLICATION_JSON + ";charset=UTF-8")
+    @Consumes(MediaType.APPLICATION_JSON + ";charset=UTF-8")
     public Response clearHistory(@Context HttpServletRequest httpRequest) {
         User user = (User) httpRequest.getSession().getAttribute("user");
         if (user == null) {
@@ -134,7 +138,7 @@ public class ResultManager {
         private Double x;
         private Double y;
         private Double r;
-
+        public PointRequest() {}
         // Геттеры и сеттеры
         public Double getX() { return x; }
         public void setX(Double x) { this.x = x; }
