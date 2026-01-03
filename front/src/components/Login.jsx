@@ -1,6 +1,7 @@
 // components/Login.jsx
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import {authAPI} from "../services/api";
 
 const Login = () => {
     const [username, setUsername] = useState('');
@@ -29,27 +30,24 @@ const Login = () => {
         }
 
         try {
-            const endpoint = isRegisterMode ? './api/auth/register' : './api/auth/login';
-            const response = await fetch(endpoint, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username, password }),
-                credentials: 'include'
-            });
-
-            if (response.ok) {
+            const response = isRegisterMode
+                ? await authAPI.register(username, password)
+                : await authAPI.login(username, password);
+            if (response.status === 200) {
+                console.log("response ok");
                 if (isRegisterMode) {
                     setSuccess('Регистрация успешна! Теперь вы можете войти.');
                     // Очищаем поля и переключаем на вход
                     setPassword('');
                     setConfirmPassword('');
                     setIsRegisterMode(false);
-                } else {
-                    navigate('/main');
                 }
-            } else {
-                const data = await response.json();
-                setError(data.error || (isRegisterMode ? 'Ошибка регистрации' : 'Ошибка входа'));
+                navigate('/main');
+            }
+             else {
+                console.log("response NOT ok");
+                const data =response.statusText;
+                setError(data || (isRegisterMode ? 'Ошибка регистрации' : 'Ошибка входа'));
             }
         } catch (err) {
             setError('Нет соединения с сервером');

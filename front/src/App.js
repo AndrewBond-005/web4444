@@ -6,7 +6,6 @@ import { InputText } from 'primereact/inputtext';
 import { Password } from 'primereact/password';
 import MainLayout from "./components/MainLayout";
 import Login from "./components/Login"; // Импортируем новый компонент
-import Main from "./components/Main";
 
 
 

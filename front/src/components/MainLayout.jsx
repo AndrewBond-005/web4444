@@ -2,83 +2,75 @@
 import React, { useState, useEffect } from 'react';
 import PointForm from './PointForm';
 import Canvas from './GraphCanvas';
+import { useNavigate } from 'react-router-dom'; // Добавьте этот импорт
 import ResultsTable from './ResultsTable';
 import { Button } from 'primereact/button';
-import { Card } from 'primereact/card';
+import { Card } from 'primereact/card'; // Импортируем API
 import 'primereact/resources/themes/lara-light-indigo/theme.css';
 import 'primereact/resources/primereact.min.css';
 import 'primeicons/primeicons.css';
+import {authAPI, pointsAPI} from "../services/api";
+
 
 function MainLayout() {
     const [currentR, setCurrentR] = useState(3);
     const [points, setPoints] = useState([]);
     const [loading, setLoading] = useState(false);
-
+    const navigate = useNavigate();
+    const [authChecked, setAuthChecked] = useState(false); // Новое состояние
     useEffect(() => {
+        checkAuth();
         loadHistory();
     }, []);
-    const loadHistory = async () => {
+    const checkAuth = async () => {
         try {
-            setLoading(true);
-            const response = await fetch('./api/points/history', {
-                method: 'GET',
-                credentials: 'include'
-            });
-
-            if (response.ok) {
-                const data = await response.json();
-                setPoints(data);
-                console.log('History loaded:', data.length, 'points');
-            } else if (response.status === 401) {
-                // Не авторизован - редирект на логин
-                window.location.href = './';
+            const response = await authAPI.checkAuth();
+            if (!response.data.authenticated) {
+                // Если не авторизован - редирект на логин
+                navigate('/');
+                return;
             }
         } catch (error) {
-            console.error('Ошибка загрузки истории:', error);
+            // Если ошибка - тоже редирект
+            console.error('Auth check failed:', error);
+            navigate('/');
+            return;
+        }
+        setAuthChecked(true);
+    };
+    const loadHistory = async () => {
+        if (!authChecked) return;
+        try {
+            setLoading(true);
+            const response = await pointsAPI.getHistory();
+            setPoints(response.data);
+            console.log('History loaded:', response.data.length, 'points');
+        } catch (error) {
+            if (error.response?.status === 401) {
+                window.location.href = './';
+            } else {
+                console.error('Ошибка загрузки истории:', error);
+            }
         } finally {
             setLoading(false);
         }
     };
+
     const handleClearHistory = async () => {
         try {
-            const response = await fetch('./api/points/clear', {
-                method: 'DELETE',
-                credentials: 'include'
-            });
-
-            if (response.ok) {
-                setPoints([]); // Очищаем локальное состояние
-                console.log('History cleared');
-            }
+            await pointsAPI.clearHistory();
+            setPoints([]);
+            console.log('History cleared');
         } catch (error) {
             console.error('Ошибка очистки истории:', error);
         }
     };
+
     const handleCheckPoint = async (x, y, r) => {
         try {
-            const response = await fetch('./api/points/check', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'  // ← JSON!
-                },
-                body: JSON.stringify({  // ← объект в JSON строку
-                    x: x,
-                    y: y,
-                    r: r
-                }),
-                credentials: 'include'
-            });
-
-            if (response.ok) {
-                console.log("response - ok");
-                const responseText = await response.text();
-                try {
-                    const result = JSON.parse(responseText);
-                    setPoints(prev => [result, ...prev]);
-                } catch (parseError) {
-                    console.error('JSON parse error:', parseError, 'Response:', responseText);
-                }
-            }
+            const response = await pointsAPI.checkPoint(x, y, r);
+            console.log("response - ok");
+            setPoints(prev => [response.data, ...prev]);
         } catch (error) {
             console.error('Ошибка проверки точки:', error);
         }
@@ -86,10 +78,7 @@ function MainLayout() {
 
     const handleLogout = async () => {
         try {
-            await fetch('./api/auth/logout', {
-                method: 'POST',
-                credentials: 'include'
-            });
+            await authAPI.logout();
             window.location.href = './';
         } catch (error) {
             console.error('Ошибка выхода:', error);
@@ -106,7 +95,6 @@ function MainLayout() {
                             ФИО: Бондаренко Андрей Владимирович<br/>
                             Группа: P3215<br/>
                             Вариант: 300025
-
                         </p>
                     </div>
                     <Button

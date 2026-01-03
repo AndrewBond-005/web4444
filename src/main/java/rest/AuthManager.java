@@ -99,7 +99,7 @@ public class AuthManager {
         }
     }
 
-    @GET
+    @POST
     @Path("/logout")
     public Response logout(@Context HttpServletRequest httpRequest) {
         try {

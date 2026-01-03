@@ -49,7 +49,7 @@ public class ResultManager {
             Result result = resultsDBManager.checkPoint(
                     request.getX(), request.getY(), request.getR(), user
             );
-            result.setExecutionTime((int) (System.nanoTime() - startTime)/1000);
+            result.setExecutionTime((int) (System.nanoTime() - startTime)/1000_000);
             System.out.println(result.getExecutionTime());
             System.out.println("ok, send answer");
             return Response.ok(toJson(result)).build();

@@ -1,45 +1,35 @@
 import axios from 'axios';
 
 // Базовый URL
-const API_BASE = '/lab4/api';
+const API_BASE = '/Web4/api';
 
 // Настраиваем axios
 const api = axios.create({
     baseURL: API_BASE,
     withCredentials: true,  // Отправляем cookies (сессии)
     headers: {
-        'Content-Type': 'application/x-www-form-urlencoded'
+        'Content-Type': 'application/json'
     }
 });
 
 // Все методы API
 export const authAPI = {
     login: (username, password) => {
-        const params = new URLSearchParams();
-        params.append('username', username);
-        params.append('password', password);
-        return api.post('/auth/login', params);
+        return api.post('/auth/login', { username, password });
     },
 
     logout: () => api.post('/auth/logout'),
 
-    getCurrentUser: () => api.get('/auth/current'),
+    checkAuth: () => api.get('/auth/check'),
 
     register: (username, password) => {
-        const params = new URLSearchParams();
-        params.append('username', username);
-        params.append('password', password);
-        return api.post('/auth/register', params);
+        return api.post('/auth/register', { username, password });
     }
 };
 
 export const pointsAPI = {
     checkPoint: (x, y, r) => {
-        const params = new URLSearchParams();
-        params.append('x', x.toString());
-        params.append('y', y.toString());
-        params.append('r', r.toString());
-        return api.post('/points/check', params);
+        return api.post('/points/check', { x, y, r });
     },
 
     getHistory: () => api.get('/points/history'),
