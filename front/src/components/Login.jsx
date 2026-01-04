@@ -68,22 +68,21 @@ const Login = () => {
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
-            height: '100vh',
-            backgroundColor: '#f5f5f5'
+
         }}>
             <div style={{
-                background: 'white',
+                backgroundColor:  'rgb(255, 240, 215)',
                 padding: '2rem',
-                borderRadius: '10px',
-                boxShadow: '0 0 10px rgba(0,0,0,0.1)',
+                borderRadius: '30px',
                 width: '400px'
             }}>
                 <h2 style={{textAlign: 'center'}}>Лабораторная работа 4</h2>
-                <p style={{textAlign: 'center'}}>
+                <b><p style={{textAlign: 'center'}}>
                     ФИО: Бондаренко Андрей Владимирович<br/>
                     Группа: P3215<br/>
                     Вариант: 300025
-                </p>
+                </p></b>
+
 
                 <h3 style={{textAlign: 'center', marginBottom: '1.5rem'}}>
                     {isRegisterMode ? 'Регистрация' : 'Вход'}
@@ -163,7 +162,7 @@ const Login = () => {
                         style={{
                             width: '100%',
                             padding: '0.75rem',
-                            background: isRegisterMode ? '#28a745' : '#007bff',
+                            background: isRegisterMode ? '#ffb86e ' : '#ffb86e ',
                             color: 'white',
                             border: 'none',
                             borderRadius: '5px',
@@ -182,9 +181,10 @@ const Login = () => {
                             style={{
                                 background: 'none',
                                 border: 'none',
-                                color: '#007bff',
+                                color: '#ca7c00',
                                 cursor: 'pointer',
-                                textDecoration: 'underline'
+                                textDecoration: 'underline',
+                                fontSize:16
                             }}
                         >
                             {isRegisterMode
@@ -194,21 +194,7 @@ const Login = () => {
                     </div>
                 </form>
 
-                {!isRegisterMode && (
-                    <div style={{
-                        marginTop: '2rem',
-                        padding: '1rem',
-                        background: '#f8f9fa',
-                        borderRadius: '5px',
-                        fontSize: '0.9rem'
-                    }}>
-                        <p style={{margin: 0}}>
-                            <strong>Тестовый аккаунт:</strong><br/>
-                            Логин: <code>test</code><br/>
-                            Пароль: <code>test</code>
-                        </p>
-                    </div>
-                )}
+                {!isRegisterMode}
             </div>
         </div>
     );

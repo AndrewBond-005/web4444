@@ -19,7 +19,17 @@ function MainLayout() {
     const navigate = useNavigate();
     const [authChecked, setAuthChecked] = useState(false); // Новое состояние
     useEffect(() => {
-        checkAuth();
+       //checkAuth();
+        setPoints(prev => [{x:2,y:3,r:4,hit:true,time:223,checkTime:789}, ...prev]);
+        setPoints(prev => [{x:2,y:3,r:4,hit:true,time:223,checkTime:789}, ...prev]);
+        setPoints(prev => [{x:2,y:3,r:4,hit:true,time:223,checkTime:789}, ...prev]);
+        setPoints(prev => [{x:2,y:3,r:4,hit:true,time:223,checkTime:789}, ...prev]);
+        setPoints(prev => [{x:2,y:3,r:4,hit:true,time:223,checkTime:789}, ...prev]);
+        setPoints(prev => [{x:2,y:3,r:4,hit:true,time:223,checkTime:789}, ...prev]);
+        setPoints(prev => [{x:2,y:3,r:4,hit:true,time:223,checkTime:789}, ...prev]);
+        setPoints(prev => [{x:2,y:3,r:4,hit:true,time:223,checkTime:789}, ...prev]);
+        setPoints(prev => [{x:2,y:2,r:4,hit:false,time:223,checkTime:789}, ...prev]);
+
         loadHistory();
     }, []);
     const checkAuth = async () => {
@@ -39,7 +49,7 @@ function MainLayout() {
         setAuthChecked(true);
     };
     const loadHistory = async () => {
-        if (!authChecked) return;
+        //if (!authChecked) return;
         try {
             setLoading(true);
             const response = await pointsAPI.getHistory();
@@ -55,7 +65,6 @@ function MainLayout() {
             setLoading(false);
         }
     };
-
     const handleClearHistory = async () => {
         try {
             await pointsAPI.clearHistory();
@@ -65,7 +74,6 @@ function MainLayout() {
             console.error('Ошибка очистки истории:', error);
         }
     };
-
     const handleCheckPoint = async (x, y, r) => {
         try {
             const response = await pointsAPI.checkPoint(x, y, r);
@@ -75,7 +83,6 @@ function MainLayout() {
             console.error('Ошибка проверки точки:', error);
         }
     };
-
     const handleLogout = async () => {
         try {
             await authAPI.logout();
@@ -86,29 +93,36 @@ function MainLayout() {
     };
 
     return (
-        <div className="main-container">
-            <Card className="header-card mb-4">
-                <div className="flex justify-content-between align-items-center">
-                    <div>
-                        <h1 className="m-0">Лабораторная работа 4</h1>
-                        <p className="text-color-secondary m-0 mt-2">
+        <div className="main-container" >
+            <Card className="header-card ">
+                <div className="flex justify-content-between align-items-center posabs"
+                    style={{
+                    backgroundColor: 'rgba(255,201,133,0)',
+                        border:"none"
+                }}>
+                    <div style={{margin: 20}}>
+                        <h1 className="m-1">Лабораторная работа 4</h1>
+                        <h3 style={{}}>
                             ФИО: Бондаренко Андрей Владимирович<br/>
                             Группа: P3215<br/>
                             Вариант: 300025
-                        </p>
+                        </h3>
                     </div>
                     <Button
                         label="Выйти"
-                        icon="pi pi-sign-out"
                         onClick={handleLogout}
-                        severity="secondary"
+                        style={{
+                            background: '#fcd9ad',
+                            borderColor: '#deb887',
+                            color:'#000000'
+                        }}
                     />
                 </div>
             </Card>
 
-            <div className="grid">
+            <div className="grid bg-none">
                 {/* Форма */}
-                <div className="col-12 md:col-6 lg:col-4">
+                <div className="point-form-container">
                     <PointForm
                         onCheckPoint={handleCheckPoint}
                         currentR={currentR}
@@ -117,21 +131,16 @@ function MainLayout() {
                 </div>
 
                 {/* График */}
-                <div className="col-12 md:col-6 lg:col-4">
-                    <Card title="График области" className="h-full">
+                <div className="canvas-container">
                         <Canvas
                             points={points}
                             currentR={currentR}
                             onPointClick={(x, y) => handleCheckPoint(x, y, currentR)}
                         />
-                        <p className="text-center text-sm mt-3">
-                            Кликните на графике, чтобы проверить точку
-                        </p>
-                    </Card>
                 </div>
 
                 {/* Таблица */}
-                <div className="col-12 lg:col-4">
+                <div className="results-table-container">
                     <ResultsTable
                         points={points}
                         onClearHistory={handleClearHistory}

@@ -13,7 +13,6 @@ function PointForm({ onCheckPoint, currentR, onRChange }) {
 
     const validate = () => {
         const newErrors = {};
-        // Проверка X
         const xNum = parseFloat(x);
         if (x.trim() === '') {
             newErrors.x = 'X не может быть пустым';
@@ -23,11 +22,10 @@ function PointForm({ onCheckPoint, currentR, onRChange }) {
             newErrors.x = 'X должен быть от -5 до 5';
         }
 
-        // Проверка Y
         if (y < -3 || y > 5) {
             newErrors.y = 'Y должен быть от -3 до 5';
         }
-        // Проверка R
+
         const rNum = parseFloat(currentR);
         if (isNaN(rNum)) {
             newErrors.r = 'R должно быть числом';
@@ -54,6 +52,7 @@ function PointForm({ onCheckPoint, currentR, onRChange }) {
             setIsSubmitting(false);
         }
     };
+
     const handleRChange = (e) => {
         const value = e.target.value;
         const numValue = parseFloat(value);
@@ -64,35 +63,63 @@ function PointForm({ onCheckPoint, currentR, onRChange }) {
         }
     };
 
+    const orangeColor = '#e2840e'; // Оранжевый цвет
+
     return (
-        <Card title="Поставить точку" className="h-full">
-            <form onSubmit={handleSubmit} className="point-form p-fluid">
+        <Card >
+            <form onSubmit={handleSubmit}>
                 {/* Поле X */}
-                <div className="field mb-4">
-                    <label htmlFor="x" className="block mb-2 font-semibold">
-                        Координата X (-5 ... 5)
+                <div style={{ marginBottom: '16px' }}>
+                    <label
+                        htmlFor="x"
+                        style={{
+                            display: 'block',
+                            marginBottom: '8px',
+                            fontWeight: '600'
+                        }}
+                    >
+                         X: (-5 ... 5)
                     </label>
                     <InputText
                         id="x"
                         value={x}
                         onChange={(e) => setX(e.target.value)}
-                        className={`w-full ${errors.x ? 'p-invalid' : ''}`}
                         placeholder="Например: 2.5"
                         disabled={isSubmitting}
-                        keyfilter="num"
+
+                        style={{ width: '100%',borderRadius: '20px', }}
                     />
                     {errors.x && (
-                        <small className="p-error block mt-1">{errors.x}</small>
+                        <small style={{
+                            color: '#ef4444',
+                            display: 'block',
+                            marginTop: '4px'
+                        }}>
+                            {errors.x}
+                        </small>
                     )}
                 </div>
 
                 {/* Слайдер Y */}
-                <div className="field mb-4">
-                    <label htmlFor="y" className="block mb-2 font-semibold">
-                        Координата Y (-3 ... 5)
+                <div style={{ marginBottom: '16px' }}>
+                    <label htmlFor="y" style={{
+                            display: 'block',
+                            marginBottom: '8px',
+                            fontWeight: '600'
+                        }}>
+                         Y: {y.toFixed(1)} (-3 ... 5)
                     </label>
-                    <div className="flex align-items-center gap-3">
-                        <span className="text-sm">-3</span>
+                    <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '12px'
+                    }}>
+                        <span style={{
+                            fontSize: '14px',
+                            fontWeight: '600'
+                        }}>
+                            -3
+                        </span>
                         <Slider
                             id="y"
                             value={y}
@@ -100,50 +127,82 @@ function PointForm({ onCheckPoint, currentR, onRChange }) {
                             min={-3}
                             max={5}
                             step={0.1}
-                            className="flex-1"
+                            style={{ flex: 1}}
                             disabled={isSubmitting}
                         />
-                        <span className="text-sm">5</span>
+                        <span style={{
+                            fontSize: '14px',
+                            fontWeight: '600'
+                        }}>
+                            5
+                        </span>
                     </div>
-                    <div className="mt-2 text-center">
-                        <span className="text-primary font-bold">Текущее значение: {y.toFixed(2)}</span>
-                    </div>
+
                     {errors.y && (
-                        <small className="p-error block mt-1">{errors.y}</small>
+                        <small style={{
+                            color: '#ef4444',
+                            display: 'block',
+                            marginTop: '4px'
+                        }}>
+                            {errors.y}
+                        </small>
                     )}
                 </div>
 
                 {/* Поле R */}
-                <div className="field">
-                    <label htmlFor="r" className="block mb-2 font-semibold">
-                        Радиус R (-5 ... 5)
+                <div style={{ marginBottom: '16px' }}>
+                    <label
+                        htmlFor="r"
+                        style={{
+                            display: 'block',
+                            marginBottom: '8px',
+
+                            fontWeight: '600',
+
+                        }}
+                    >
+                         R: (0 ... 5)
                     </label>
                     <InputText
                         id="r"
                         value={currentR}
                         onChange={handleRChange}
-
+                        style={{ width: '100%', borderRadius: '20px'}}
                     />
                     {errors.r && (
-                        <small className="p-error block mt-1">{errors.r}</small>
+                        <small style={{
+                            color: '#ef4444',
+                            display: 'block',
+                            marginTop: '4px'
+                        }}>
+                            {errors.r}
+                        </small>
                     )}
                 </div>
 
                 {/* Кнопка отправки */}
-                <div className="field">
+                <div>
                     <Button
                         type="submit"
-                        label={isSubmitting ? 'Проверяем...' : 'Проверить точку'}
-                        icon="pi pi-check"
-                        className="w-full"
+                        label='Проверить точку'
                         disabled={isSubmitting}
                         loading={isSubmitting}
+                        style={{
+                            background: '#fcd9ad',
+                            borderColor: '#deb887',
+                            color: '#000000',
+                            width: '100%'
+                        }}
                     />
                 </div>
 
                 {/* Ошибка отправки */}
                 {errors.submit && (
-                    <Message severity="error" text={errors.submit} className="mt-3" />
+                    <Message
+                        severity="error"
+                        text={errors.submit}
+                        style={{ marginTop: '12px' }}
+                    />
                 )}
             </form>
         </Card>

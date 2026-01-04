@@ -10,9 +10,8 @@ function ResultsTable({ points, onClearHistory }) {
     const hitBodyTemplate = (rowData) => {
         return (
             <Tag
-                value={rowData.hit ? 'Попадает' : 'Не попадает'}
+                value={rowData.hit ? 'попал' : 'не попал'}
                 severity={rowData.hit ? 'success' : 'danger'}
-                icon={rowData.hit ? 'pi pi-check' : 'pi pi-times'}
             />
         );
     };
@@ -31,18 +30,26 @@ function ResultsTable({ points, onClearHistory }) {
 
     return (
         <Card
-            title="Результаты"
-            className="h-full"
+            className=""
             header={
-                <div className="flex justify-content-between align-items-center">
+                <div style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginBottom: '15px'
+                }}>
                     {points.length > 0 && (
                         <Button
                             label="Очистить историю"
-                            icon="pi pi-trash"
-                            severity="danger"
-                            size="small"
-                            outlined
                             onClick={onClearHistory}
+                            style={{
+                                background: '#ff6666',
+                                color: 'white',
+                                border: 'none',
+                                padding: '8px 16px',
+                                borderRadius: '4px',
+                                cursor: 'pointer'
+                            }}
                         />
                     )}
                 </div>
@@ -50,16 +57,16 @@ function ResultsTable({ points, onClearHistory }) {
         >
             <DataTable
                 value={points}
-                className="p-datatable-sm"
+                className="table"
             >
-                <Column field="x" header="X"  style={{ width: '15%' }} />
-                <Column field="y" header="Y"  style={{ width: '15%' }} />
-                <Column field="r" header="R"  style={{ width: '15%' }} />
-                <Column field="hit" header="Результат" body={hitBodyTemplate}  style={{ width: '25%' }} />
+                <Column field="x" header="X"   className="table-cell" />
+                <Column field="y" header="Y"   className="table-cell" />
+                <Column field="r" header="R"  s className="table-cell" />
+                <Column field="hit" header="Результат" body={hitBodyTemplate}   className="table-cell" />
                 <Column field="time" header="Дата" body={(rowData) =>
-                    `${rowData.time}`}  style={{ width: '15%' }} />
+                    `${rowData.time}`}   className="table-cell" />
                 <Column field="checkTime" header="Время выполнения (мкс)" body={(rowData) =>
-                    `${rowData.checkTime}`}  style={{ width: '15%' }} />
+                    `${rowData.checkTime}`}   className="table-cell" />
             </DataTable>
         </Card>
     );
