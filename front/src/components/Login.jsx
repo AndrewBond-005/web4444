@@ -16,17 +16,20 @@ const Login = () => {
         e.preventDefault();
         setError('');
         setSuccess('');
-
-        // Валидация
-        if (isRegisterMode) {
-            if (password !== confirmPassword) {
+        if (!username || username.trim().length < 3) {
+            setError('Логин должен быть не менее 3 символов');
+            return;
+        }
+        if (!password || password.length < 3) {
+            setError('Пароль должен быть не менее 3 символов');
+            return;
+        }
+        if (isRegisterMode &&(password !== confirmPassword)) {
                 setError('Пароли не совпадают');
                 return;
-            }
-            if (password.length < 3) {
-                setError('Пароль должен быть не менее 3 символов');
+        } else if(!username || !password){
+                setError('Заполните все поля');
                 return;
-            }
         }
 
         try {
@@ -44,13 +47,28 @@ const Login = () => {
                 }
                 navigate('/main');
             }
-             else {
-                console.log("response NOT ok");
-                const data =response.statusText;
-                setError(data || (isRegisterMode ? 'Ошибка регистрации' : 'Ошибка входа'));
+            else if (response.status === 409) {
+                setError('Пользователь с таким логином уже существует');
+            }
+            else {
+                const errorMessage = response.data?.error ||  // если JSON с полем error
+                    response.data ||         // если просто строка
+                    response.statusText ||   // "Bad Request", "Unauthorized" и т.д.
+                    (isRegisterMode ? 'Ошибка регистрации' : 'Ошибка входа');
+
+                setError(errorMessage);
             }
         } catch (err) {
-            setError('Нет соединения с сервером');
+            console.log("arebarsnrh");
+            if (err.response && err.response.data && err.response.data.error) {
+                setError(err.response.data.error);
+            }
+            else if (err.response && err.response.data) {
+                setError(err.response.data.toString());
+            }
+            else {
+                setError('Нет соединения с сервером');
+            }
             console.error('Auth error:', err);
         }
     };
@@ -98,8 +116,8 @@ const Login = () => {
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
                             style={{width: '100%', padding: '0.5rem'}}
-                            required
-                            minLength="3"
+
+
                         />
                     </div>
 
@@ -112,8 +130,8 @@ const Login = () => {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             style={{width: '100%', padding: '0.5rem'}}
-                            required
-                            minLength="3"
+
+
                         />
                     </div>
 
@@ -127,8 +145,8 @@ const Login = () => {
                                 value={confirmPassword}
                                 onChange={(e) => setConfirmPassword(e.target.value)}
                                 style={{width: '100%', padding: '0.5rem'}}
-                                required
-                                minLength="3"
+
+
                             />
                         </div>
                     )}

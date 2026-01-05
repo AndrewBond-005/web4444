@@ -21,14 +21,7 @@ function MainLayout() {
     useEffect(() => {
        //checkAuth();
         setPoints(prev => [{x:2,y:3,r:4,hit:true,time:223,checkTime:789}, ...prev]);
-        setPoints(prev => [{x:2,y:3,r:4,hit:true,time:223,checkTime:789}, ...prev]);
-        setPoints(prev => [{x:2,y:3,r:4,hit:true,time:223,checkTime:789}, ...prev]);
-        setPoints(prev => [{x:2,y:3,r:4,hit:true,time:223,checkTime:789}, ...prev]);
-        setPoints(prev => [{x:2,y:3,r:4,hit:true,time:223,checkTime:789}, ...prev]);
-        setPoints(prev => [{x:2,y:3,r:4,hit:true,time:223,checkTime:789}, ...prev]);
-        setPoints(prev => [{x:2,y:3,r:4,hit:true,time:223,checkTime:789}, ...prev]);
-        setPoints(prev => [{x:2,y:3,r:4,hit:true,time:223,checkTime:789}, ...prev]);
-        setPoints(prev => [{x:2,y:2,r:4,hit:false,time:223,checkTime:789}, ...prev]);
+       setPoints(prev => [{x:2,y:2,r:4,hit:false,time:223,checkTime:789}, ...prev]);
 
         loadHistory();
     }, []);

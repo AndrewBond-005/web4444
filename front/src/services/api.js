@@ -43,9 +43,11 @@ api.interceptors.response.use(
     error => {
         if (error.response?.status === 401) {
             // Если 401 - редирект на логин
-            window.location.href = '/lab4/login';
+            window.location.href = '/Web4/login';
         }
-        return Promise.reject(error);
+        return Promise.resolve(error.response);
+        //if (error.response?.status === 409 || error.response?.status === 400) {return Promise.resolve(error.response);}
+        //return Promise.reject(error);
     }
 );
 

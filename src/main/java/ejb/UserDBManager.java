@@ -16,26 +16,30 @@ public class UserDBManager {
     @PersistenceContext
     private EntityManager em;
 
-    public User authenticate(String login, String password) {
-        User user = em.createQuery(
-                        "SELECT u FROM User u WHERE u.login = :login", User.class)
-                .setParameter("login", login).getSingleResult();
+    public String authenticate(String login, String password) {
         try {
-            System.out.println(user);
+            User user = em.createQuery(
+                            "SELECT u FROM User u WHERE u.login = :login", User.class)
+                    .setParameter("login", login)
+                    .getSingleResult();
+
+            System.out.println("Found user: " + user);
+
             if (hashPassword(password).equals(user.getPasswordHash())) {
                 System.out.println("user ok");
-                return user;
+                return null; // null означает успех
+            } else {
+                return "Неверный пароль";
             }
-            return null;
 
         } catch (NoResultException e) {
-            return null;
+            return "Пользователь с таким логином не найден";
         }
     }
 
     public User register(String login, String password) {
         if (findByUsername(login) != null) {
-            throw new RuntimeException("Пользователь уже существует");
+            return null;
         }
         User user = new User();
         user.setLogin(login);

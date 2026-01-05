@@ -47,6 +47,23 @@ const Canvas = ({ currentR, points = [], onPointClick }) => {
         drawPoint(ctx, lastPoint, canvasState);
     }, [points.length]);
 
+    function drawSticks(ctx, { x0, y0, r0, R }) {
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = colors.axis;
+        ctx.font = "12px Arial";
+        let l = 4;
+        for (let i = -2; i <= 2; i += 1) {
+            if (i !== 0) {
+                drawArrow(ctx,x0 + r0 * i / 2, y0, l, Math.PI/ 2, 0);
+            }
+        }
+        for (let i = -2; i <= 2; i += 1) {
+            if (i !== 0) {
+                drawArrow(ctx,x0, y0 + r0 * i / 2, l, Math.PI/ 2, Math.PI / 2);
+            }
+        }
+    }
+
     const drawArea = (ctx, { x0, y0, r0, R, width, height }) => {
         ctx.strokeStyle = colors.axis;
         ctx.lineWidth = 2;
@@ -63,29 +80,29 @@ const Canvas = ({ currentR, points = [], onPointClick }) => {
 
         ctx.beginPath();
         ctx.moveTo(x0, y0);
-        ctx.arc(x0, y0, r0/2, 0, Math.PI/2, false);
+        ctx.arc(x0, y0, r0/2, R>=0?0:Math.PI, R>=0?Math.PI/2:3*Math.PI/2, false);
         ctx.lineTo(x0, y0);
         ctx.fill();
         ctx.stroke();
 
         ctx.beginPath();
         ctx.moveTo(x0, y0);
-        ctx.lineTo(x0, y0 - r0);
-        ctx.lineTo(x0 - r0/2, y0);
+        ctx.lineTo(x0, R>=0?y0-r0:y0+r0);
+        ctx.lineTo(((R>=0)?(x0-r0/2):(x0+r0/2)), y0);
         ctx.lineTo(x0, y0);
         ctx.fill();
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.fillRect(x0, y0, -r0 / 2, r0);
-        ctx.strokeRect(x0, y0, -r0 / 2, r0);
+        ctx.fillRect(x0, y0, R>=0?-r0/2:r0/2, R>=0?r0:-r0);
+        ctx.strokeRect(x0, y0, R>=0?-r0/2:r0/2, R>=0?r0:-r0);
 
         ctx.globalAlpha = 1.0;
         ctx.strokeStyle = colors.axis;
         drawArrow(ctx,x0, 0, 10, Math.PI / 6, Math.PI / 2);
         drawArrow(ctx,width, y0, 10, Math.PI / 6, 0);
         drawLabels(ctx, { x0, y0, r0, R });
-
+        drawSticks(ctx, { x0, y0, r0, R })
     };
 
     const drawPoint = (ctx, point, { x0, y0, r0, R }) => {
@@ -135,7 +152,7 @@ const Canvas = ({ currentR, points = [], onPointClick }) => {
                 ctx.fillText(value.toString(), x0 - 15, y);
             }
         }
-        ///ctx.fillText("X", canvasState.width - 15, y0 + 10);
+        ctx.fillText("X", canvasState.width - 15, y0 + 10);
         ctx.fillText("Y", x0 + 10, 10);
         ctx.fillText("X", x0 + canvasState.width+190, y0 + 10);
     };
@@ -145,11 +162,11 @@ const Canvas = ({ currentR, points = [], onPointClick }) => {
         const clickX = e.clientX - rect.left;
         const clickY = e.clientY - rect.top;
         const { x0, y0, r0, R } = canvasState;
-        const graphX = ((clickX - x0) * R) / r0;
-        const graphY = ((y0 - clickY) * R) / r0;
-        const roundedX = Math.round(graphX * 100) / 100;
-        const roundedY = Math.round(graphY * 100) / 100;
-        onPointClick(roundedX, roundedY);
+        let graphX = ((clickX - x0) * R) / r0;
+        let graphY = ((y0 - clickY) * R) / r0;
+        graphX = Math.round(graphX * 100) / 100;
+        graphY = Math.round(graphY * 100) / 100;
+        onPointClick(graphX, graphY);
     };
 
     return (

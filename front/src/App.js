@@ -12,7 +12,7 @@ import Login from "./components/Login"; // Импортируем новый к�
 // Основной компонент
 function App() {
     return (
-        <BrowserRouter>
+        <BrowserRouter basename="/Web4">
             <Routes>
                 <Route path="/" element={<Login />} />
                 <Route path="/main" element={<MainLayout />}/>

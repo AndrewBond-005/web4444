@@ -1,7 +1,7 @@
 package rest;
 
-import entity.User;
 import ejb.UserDBManager;
+import entity.User;
 
 import javax.ejb.EJB;
 import javax.servlet.http.HttpServletRequest;
@@ -23,31 +23,40 @@ public class AuthManager {
     public Response login(LoginRequest request, @Context HttpServletRequest httpRequest) {
         try {
             System.out.println("Login attempt: " + request.username);
-            if (request.username == null || request.username.trim().isEmpty() ||
-                    request.password == null || request.password.trim().isEmpty()) {
+
+            // Валидация пустых полей
+            if (request.username == null || request.username.trim().isEmpty()) {
                 return Response.status(Response.Status.BAD_REQUEST)
-                        .entity("{\"error\": \"Заполните все поля\"}")
+                        .entity("{\"error\": \"Логин не может быть пустым\"}")
+                        .build();
+            }
+            if (request.password == null || request.password.trim().isEmpty()) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("{\"error\": \"Пароль не может быть пустым\"}")
                         .build();
             }
 
-            User user = userDBManager.authenticate(request.username, request.password);
-            if (user == null) {
-                return Response.status(Response.Status.UNAUTHORIZED)
-                        .entity("{\"error\": \"Неверный логин или пароль\"}")
+            // Проверяем аутентификацию
+            String authError = userDBManager.authenticate(request.username, request.password);
+
+            if (authError == null) {
+                // Успешная аутентификация, получаем пользователя
+                User user = userDBManager.findByUsername(request.username);
+                // Создаем сессию
+                httpRequest.getSession().setAttribute("user", user);
+                System.out.println("User logged in: " + user.getLogin());
+                return Response.ok("{\"success\": true, \"username\": \"" + user.getLogin() + "\"}")
+                        .build();
+            } else {
+                // Ошибка аутентификации
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("{\"error\": \"" + authError + "\"}")
                         .build();
             }
-
-            // Создаем сессию
-            httpRequest.getSession().setAttribute("user", user);
-            System.out.println("User logged in: " + user.getLogin());
-
-            return Response.ok("{\"success\": true, \"username\": \"" + user.getLogin() + "\"}")
-                    .build();
-
         } catch (Exception e) {
             e.printStackTrace();
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                    .entity("{\"error\": \"Server error\"}")
+                    .entity("{\"error\": \"Ошибка сервера\"}")
                     .build();
         }
     }
@@ -77,6 +86,11 @@ public class AuthManager {
             System.out.println("register attempt: " + request.username);
             // Регистрируем пользователя
             User newUser = userDBManager.register(request.username, request.password);
+            if (newUser == null) {
+                System.out.println("lol");
+                return Response.status(Response.Status.CONFLICT)
+                        .entity("{\"error\": \"Пароль должен быть не менее 3 символов\"}").build();
+            }
             System.out.println("register finishs - starting setting session attributes");
             // Автоматически логиним после регистрации
             httpRequest.getSession().setAttribute("user", newUser);
@@ -138,11 +152,24 @@ public class AuthManager {
     public static class LoginRequest {
         public String username;
         public String password;
-        public LoginRequest() {}
-        public String getUsername() { return username; }
-        public void setUsername(String username) { this.username = username; }
 
-        public String getPassword() { return password; }
-        public void setPassword(String password) { this.password = password; }
+        public LoginRequest() {
+        }
+
+        public String getUsername() {
+            return username;
+        }
+
+        public void setUsername(String username) {
+            this.username = username;
+        }
+
+        public String getPassword() {
+            return password;
+        }
+
+        public void setPassword(String password) {
+            this.password = password;
+        }
     }
 }

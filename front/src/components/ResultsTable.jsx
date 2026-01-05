@@ -65,7 +65,7 @@ function ResultsTable({ points, onClearHistory }) {
                 <Column field="hit" header="Результат" body={hitBodyTemplate}   className="table-cell" />
                 <Column field="time" header="Дата" body={(rowData) =>
                     `${rowData.time}`}   className="table-cell" />
-                <Column field="checkTime" header="Время выполнения (мкс)" body={(rowData) =>
+                <Column field="checkTime" header="Время выполнения (мс)" body={(rowData) =>
                     `${rowData.checkTime}`}   className="table-cell" />
             </DataTable>
         </Card>

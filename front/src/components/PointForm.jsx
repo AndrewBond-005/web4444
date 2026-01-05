@@ -55,9 +55,9 @@ function PointForm({ onCheckPoint, currentR, onRChange }) {
 
     const handleRChange = (e) => {
         const value = e.target.value;
-        const numValue = parseFloat(value);
-        if (!isNaN(numValue)) {
-            onRChange(numValue);
+        const regex = /^-?\d*\.?\d*$/;
+        if (regex.test(value)) {
+            onRChange(value);
         } else if (value === '' || value === '-') {
             onRChange(value);
         }
