@@ -1,25 +1,20 @@
-import React, { useState } from 'react';
-import {BrowserRouter, Routes, Route, Navigate, HashRouter} from 'react-router-dom';
-import { Button } from 'primereact/button';
-import { Card } from 'primereact/card';
-import { InputText } from 'primereact/inputtext';
-import { Password } from 'primereact/password';
+import React from 'react';
+import {BrowserRouter, Navigate, Route, Routes} from 'react-router-dom';
 import MainLayout from "./components/MainLayout";
 import Login from "./components/Login"; // Импортируем новый компонент
 
 
-
-// Основной компонент
 function App() {
     return (
+        // <BrowserRouter basename="/Web4">
         <BrowserRouter basename="/Web4">
             <Routes>
-                <Route path="/" element={<Login />} />
-                <Route path="/main" element={<MainLayout />}/>
-                <Route path="*" element={<Navigate to="/" replace />} />
+                <Route path="/" element={<Login/>}/>
+                <Route path="/main" element={<MainLayout/>}/>
+                <Route path="*" element={<Navigate to="/" replace/>}/>
             </Routes>
         </BrowserRouter>
     );
 }
-// <BrowserRouter basename="/Web4">
+
 export default App;

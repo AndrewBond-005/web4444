@@ -1,7 +1,7 @@
-// components/Login.jsx
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {authAPI} from "../services/api";
+import {getLayoutClass, useViewport} from "../utils/viewport";
 
 const Login = () => {
     const [username, setUsername] = useState('');
@@ -11,6 +11,9 @@ const Login = () => {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
     const navigate = useNavigate();
+    const { deviceType, isMobile, isTablet, isDesktop } = useViewport();
+    const layoutClass = getLayoutClass(deviceType);
+
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -51,9 +54,9 @@ const Login = () => {
                 setError('Пользователь с таким логином уже существует');
             }
             else {
-                const errorMessage = response.data?.error ||  // если JSON с полем error
-                    response.data ||         // если просто строка
-                    response.statusText ||   // "Bad Request", "Unauthorized" и т.д.
+                const errorMessage = response.data?.error ||
+                    response.data ||
+                    response.statusText ||
                     (isRegisterMode ? 'Ошибка регистрации' : 'Ошибка входа');
 
                 setError(errorMessage);
@@ -175,7 +178,7 @@ const Login = () => {
                         </div>
                     )}
 
-                    <button
+                    <button className={`in ${layoutClass}`}
                         type="submit"
                         style={{
                             width: '100%',

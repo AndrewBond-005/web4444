@@ -16,15 +16,13 @@ public class SPAFilter implements Filter {
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse res = (HttpServletResponse) response;
         String path = req.getRequestURI();
-        String contextPath = req.getContextPath(); // "/Web4"
+        String contextPath = req.getContextPath();
 
-        // Пропускаем API запросы
         if (path.startsWith(contextPath + "/api/")) {
             chain.doFilter(request, response);
             return;
         }
 
-        // Пропускаем статические файлы (.js, .css, .png и т.д.)
         if (path.contains(".") &&
                 !path.endsWith(".html") &&
                 !path.endsWith("/")) {
@@ -32,7 +30,6 @@ public class SPAFilter implements Filter {
             return;
         }
 
-        // Все остальные запросы → index.html
         req.getRequestDispatcher("/index.html").forward(request, response);
     }
 }

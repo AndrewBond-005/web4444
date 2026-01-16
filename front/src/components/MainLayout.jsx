@@ -10,6 +10,7 @@ import 'primereact/resources/themes/lara-light-indigo/theme.css';
 import 'primereact/resources/primereact.min.css';
 import 'primeicons/primeicons.css';
 import {authAPI, pointsAPI} from "../services/api";
+import {getLayoutClass, useViewport} from "../utils/viewport";
 
 
 function MainLayout() {
@@ -17,11 +18,14 @@ function MainLayout() {
     const [points, setPoints] = useState([]);
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
-    const [authChecked, setAuthChecked] = useState(false); // Новое состояние
+    const { deviceType, isMobile, isTablet, isDesktop } = useViewport();
+    const layoutClass = getLayoutClass(deviceType);
+
+
     useEffect(() => {
-       //checkAuth();
-        setPoints(prev => [{x:2,y:3,r:4,hit:true,time:223,checkTime:789}, ...prev]);
-       setPoints(prev => [{x:2,y:2,r:4,hit:false,time:223,checkTime:789}, ...prev]);
+       checkAuth();
+        //setPoints(prev => [{x:2,y:3,r:4,hit:true,time:223,checkTime:789}, ...prev]);
+       //setPoints(prev => [{x:2,y:2,r:4,hit:false,time:223,checkTime:789}, ...prev]);
 
         loadHistory();
     }, []);
@@ -29,12 +33,10 @@ function MainLayout() {
         try {
             const response = await authAPI.checkAuth();
             if (!response.data.authenticated) {
-                // Если не авторизован - редирект на логин
                 navigate('/');
                 return;
             }
         } catch (error) {
-            // Если ошибка - тоже редирект
             console.error('Auth check failed:', error);
             navigate('/');
             return;
@@ -42,7 +44,6 @@ function MainLayout() {
         setAuthChecked(true);
     };
     const loadHistory = async () => {
-        //if (!authChecked) return;
         try {
             setLoading(true);
             const response = await pointsAPI.getHistory();
@@ -101,20 +102,17 @@ function MainLayout() {
                             Вариант: 300025
                         </h3>
                     </div>
-                    <Button
+                    <Button className={`out ${layoutClass}`}
                         label="Выйти"
                         onClick={handleLogout}
                         style={{
-                            background: '#fcd9ad',
-                            borderColor: '#deb887',
-                            color:'#000000'
+                            color:'#000000',
                         }}
                     />
                 </div>
             </Card>
 
             <div className="grid bg-none">
-                {/* Форма */}
                 <div className="point-form-container">
                     <PointForm
                         onCheckPoint={handleCheckPoint}
@@ -123,7 +121,6 @@ function MainLayout() {
                     />
                 </div>
 
-                {/* График */}
                 <div className="canvas-container">
                         <Canvas
                             points={points}
@@ -132,7 +129,6 @@ function MainLayout() {
                         />
                 </div>
 
-                {/* Таблица */}
                 <div className="results-table-container">
                     <ResultsTable
                         points={points}

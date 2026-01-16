@@ -29,13 +29,13 @@
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <version>42.7.3</version>
-            <scope>provided</scope>  <!-- ВАЖНО: provided, а не compile! -->
+            <scope>provided</scope>
         </dependency>
 
         <dependency>
             <groupId>org.hibernate.validator</groupId>
             <artifactId>hibernate-validator</artifactId>
-            <version>6.0.23.Final</version>  <!-- ВНИМАНИЕ: версия для Jakarta EE 8 -->
+            <version>6.0.23.Final</version>
             <scope>provided</scope>
         </dependency>
 
@@ -50,7 +50,7 @@
         <dependency>
             <groupId>org.glassfish</groupId>
             <artifactId>jakarta.el</artifactId>
-            <version>3.0.3</version>  <!-- ВНИМАНИЕ: версия для Jakarta EE 8 -->
+            <version>3.0.3</version>
             <scope>provided</scope>
         </dependency>
 

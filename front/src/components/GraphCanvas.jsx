@@ -108,7 +108,6 @@ const Canvas = ({ currentR, points = [], onPointClick }) => {
     const drawPoint = (ctx, point, { x0, y0, r0, R }) => {
         const { x, y, hit } = point;
 
-        // Конвертируем координаты графика в пиксели
         const pixelX = x0 + (x * r0) / R;
         const pixelY = y0 - (y * r0) / R;
 
@@ -117,7 +116,6 @@ const Canvas = ({ currentR, points = [], onPointClick }) => {
         ctx.fillStyle = hit ? colors.isHit : colors.noHit;
         ctx.fill();
 
-        // Обводка точки
         ctx.lineWidth = 1;
         ctx.strokeStyle = colors.pointBorder;
         ctx.stroke();

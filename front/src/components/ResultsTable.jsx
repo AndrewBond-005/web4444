@@ -1,12 +1,11 @@
 import React from 'react';
-import { DataTable } from 'primereact/datatable';
-import { Column } from 'primereact/column';
-import { Button } from 'primereact/button';
-import { ProgressSpinner } from 'primereact/progressspinner';
-import { Card } from 'primereact/card';
-import { Tag } from 'primereact/tag';
+import {DataTable} from 'primereact/datatable';
+import {Column} from 'primereact/column';
+import {Button} from 'primereact/button';
+import {Card} from 'primereact/card';
+import {Tag} from 'primereact/tag';
 
-function ResultsTable({ points, onClearHistory }) {
+function ResultsTable({points, onClearHistory}) {
     const hitBodyTemplate = (rowData) => {
         return (
             <Tag
@@ -59,16 +58,17 @@ function ResultsTable({ points, onClearHistory }) {
                 value={points}
                 className="table"
             >
-                <Column field="x" header="X"   className="table-cell" />
-                <Column field="y" header="Y"   className="table-cell" />
-                <Column field="r" header="R"  s className="table-cell" />
-                <Column field="hit" header="Результат" body={hitBodyTemplate}   className="table-cell" />
+                <Column field="x" header="X" className="table-cell"/>
+                <Column field="y" header="Y" className="table-cell"/>
+                <Column field="r" header="R" s className="table-cell"/>
+                <Column field="hit" header="Результат" body={hitBodyTemplate} className="table-cell"/>
                 <Column field="time" header="Дата" body={(rowData) =>
-                    `${rowData.time}`}   className="table-cell" />
+                    `${rowData.time}`} className="table-cell"/>
                 <Column field="checkTime" header="Время выполнения (мс)" body={(rowData) =>
-                    `${rowData.checkTime}`}   className="table-cell" />
+                    `${rowData.checkTime}`} className="table-cell"/>
             </DataTable>
         </Card>
     );
 }
+
 export default ResultsTable;

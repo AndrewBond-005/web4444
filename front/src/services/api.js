@@ -1,18 +1,15 @@
 import axios from 'axios';
 
-// Базовый URL
 const API_BASE = '/Web4/api';
 
-// Настраиваем axios
 const api = axios.create({
     baseURL: API_BASE,
-    withCredentials: true,  // Отправляем cookies (сессии)
+    withCredentials: true,
     headers: {
         'Content-Type': 'application/json'
     }
 });
 
-// Все методы API
 export const authAPI = {
     login: (username, password) => {
         return api.post('/auth/login', { username, password });
@@ -37,12 +34,10 @@ export const pointsAPI = {
     clearHistory: () => api.delete('/points/clear')
 };
 
-// Перехватчик для ошибок аутентификации
 api.interceptors.response.use(
     response => response,
     error => {
         if (error.response?.status === 401) {
-            // Если 401 - редирект на логин
             window.location.href = '/Web4/login';
         }
         return Promise.resolve(error.response);

@@ -22,12 +22,8 @@ public class UserDBManager {
                             "SELECT u FROM User u WHERE u.login = :login", User.class)
                     .setParameter("login", login)
                     .getSingleResult();
-
-            System.out.println("Found user: " + user);
-
             if (hashPassword(password).equals(user.getPasswordHash())) {
-                System.out.println("user ok");
-                return null; // null означает успех
+                return null;
             } else {
                 return "Неверный пароль";
             }

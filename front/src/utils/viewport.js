@@ -1,4 +1,3 @@
-// utils/viewport.js
 import { useState, useEffect } from 'react';
 
 export const useViewport = () => {
@@ -29,7 +28,6 @@ const getDeviceType = (width) => {
     return 'desktop';
 };
 
-// Хелпер для CSS классов
 export const getLayoutClass = (deviceType) => {
     return `layout-${deviceType}`;
 };

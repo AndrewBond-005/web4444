@@ -28,11 +28,11 @@ public class ResultsDBManager {
         result.setResult(hit);
         result.setTimestamp(LocalDateTime.now());
         result.setUser(user);
-        em.persist(result);
         return result;
     }
-
-
+    public void saveResult(Result result) {
+           em.persist(result);
+    }
     public List<Result> getChecksByUser(User user) {
         TypedQuery<Result> query = em.createQuery(
                 "SELECT p FROM Result p " +
@@ -44,26 +44,6 @@ public class ResultsDBManager {
 
         return query.getResultList();
     }
-
-
-//    public List<Result> getChecksByUserBetter(User user) {
-//        TypedQuery<Result> query = em.createQuery(
-//                "SELECT p FROM Result p " +
-//                        "WHERE p.user = :user " +
-//                        "ORDER BY p.timestamp DESC",
-//                Result.class);
-//        query.setParameter("user", user);
-//
-//        return query.getResultList();
-//    }
-//
-//
-//    public List<Result> getChecksByUserNamedQuery(User user) {
-//        return em.createQuery("SELECT p FROM Result p WHERE p.user = :user", Result.class)
-//                .setParameter("user", user).getResultList();
-//    }
-
-
 
     public void clearHistory(User user) {
         em.createQuery("DELETE FROM Result p WHERE p.user = :user")

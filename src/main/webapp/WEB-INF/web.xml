@@ -7,7 +7,6 @@
 
     <display-name>Web4</display-name>
 
-    <!-- ВКЛЮЧАЕМ валидацию для RESTEasy -->
     <context-param>
         <param-name>resteasy.validation.enabled</param-name>
         <param-value>true</param-value>
@@ -23,13 +22,11 @@
         <param-value>true</param-value>
     </context-param>
 
-    <!-- Критично для SPA: все 404 ошибки перенаправляем на index.html -->
     <error-page>
         <error-code>404</error-code>
         <location>/index.html</location>
     </error-page>
 
-    <!-- REST API -->
     <servlet>
         <servlet-name>javax.ws.rs.core.Application</servlet-name>
         <load-on-startup>1</load-on-startup>
@@ -39,7 +36,6 @@
         <url-pattern>/api/*</url-pattern>
     </servlet-mapping>
 
-    <!-- Welcome file -->
     <welcome-file-list>
         <welcome-file>index.html</welcome-file>
     </welcome-file-list>

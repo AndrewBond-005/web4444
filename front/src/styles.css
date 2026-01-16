@@ -1,39 +1,18 @@
-/* ============================================
-   CSS-ПЕРЕМЕННЫЕ (CUSTOM PROPERTIES)
-   ============================================ */
-
 :root {
-    /* ЦВЕТА ИНТЕРФЕЙСА */
-    --primary: #2563eb;      /* Основной цвет (синий) */
-    --secondary: #10b981;    /* Вторичный цвет (зеленый) */
-    --light: #f8fafc;        /* Светлый фон */
-    --dark: #1e293b;         /* Темный текст */
-    --border: #e2e8f0;       /* Цвет рамок */
+    --light: #f8fafc;
+    --dark: #1e293b;
+    --border: #e2e8f0;
 
-    /* ЦВЕТА ФОНОВ КОМПОНЕНТОВ */
-    --bg-page: rgba(255, 204, 204, 0);    /* Фон всей страницы */
-    --bg-header: #ccffcc;                 /* Фон шапки */
-    --bg-card: #ccccff;                   /* Фон карточек */
-    --bg-canvas: rgba(252, 217, 173, 0);                 /* Фон графика */
-    --bg-table: rgba(255, 255, 255, 0);                  /* Фон таблицы */
-    --bg-form: rgba(255, 255, 255, 0);                   /* Фон формы */
+    --bg-header: #ccffcc;
+    --bg-card: #ccccff;
 
-    /* ЦВЕТА СЛАЙДЕРА */
-    --slider-track-bg: #e2e8f0;           /* Цвет трека слайдера */
-    --slider-range-bg: #ffd49b;           /* Цвет заполненной части слайдера */
-    --slider-handle-bg: rgba(255, 201, 133, 0.68);  /* Цвет ползунка слайдера */
-    --slider-handle-border: rgba(255, 201, 133, 0.68); /* Обводка ползунка */
+    --slider-track-bg: #e2e8f0;
+    --slider-range-bg: #ffd49b;
+    --slider-handle-bg: rgba(255, 201, 133, 0.68);
+    --slider-handle-border: rgba(255, 201, 133, 0.68);
 
-    /* ЦВЕТА ТАБЛИЦЫ */
-    --table-header-bg: #ff99ff;           /* Фон заголовков таблицы */
-    --table-header-color: #000000;        /* Цвет текста заголовков таблицы */
-    --table-cell-bg: rgba(255, 204, 255, 0);  /* Фон ячеек таблицы */
-    --table-row-hover: #ff66ff;           /* Фон строки таблицы при наведении */
+    --table-header-color: #000000;
 }
-
-/* ============================================
-   СБРОС И БАЗОВЫЕ СТИЛИ (RESET & BASE STYLES)
-   ============================================ */
 
 * {
     margin: 0;
@@ -41,7 +20,6 @@
     box-sizing: border-box;
 }
 
-/* Стили для body (тело страницы) */
 body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-image: url('background.png');
@@ -53,166 +31,154 @@ body {
     min-height: 100vh;
 }
 
-/* ============================================
-   КОМПОНЕНТЫ И КОНТЕЙНЕРЫ (COMPONENTS & CONTAINERS)
-   ============================================ */
-
-/* Основной контейнер приложения */
 .main-container {
-    background-color: var(--bg-page);
     min-height: 100vh;
     padding: 20px;
 }
 
-/* Общий контейнер для центрирования */
 .container {
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 1rem;
 }
 
-/* ============================================
-   КАРТОЧКИ (CARDS)
-   ============================================ */
-
-/* Общие стили для всех карточек */
 .card {
-    background-color: var(--bg-card) !important;
     border: 1px solid var(--border);
     padding: 20px;
     margin-bottom: 20px;
 }
+
 .p-card-body,
 .p-card-content,
 .p-card > *,
-.p-card
-{
+.p-card {
     border: none !important;
     box-shadow: none !important;
 }
 
-.point-form-container div{
+.point-form-container div {
     background-color: rgb(255, 240, 215);
     border: none !important;
     box-shadow: none !important;
     border-radius: 20px;
+}
 
+.p-card-body {
+    height: 100%;
 }
-.p-card-body{
-    height:100%;
-}
-.point-form-container .p-card-body{
+
+.point-form-container .p-card-body {
     border: 4px solid #ffd49b !important;
     border-radius: 20px;
     box-shadow: none !important;
     padding: 0px 20px 0px 20px !important;
-
 }
-.p-button.p-component{
+
+.p-button.p-component {
     border-radius: 20px !important;
     border: 3px solid #ffb86e !important;
 }
-.results-table-container >.p-card{
+
+.p-button.p-component.out {
+    border-radius: 20px !important;
+    border: 3px solid #ffb86e !important;
+    position:fixed;
+    width: 120px;
+    top: 10px;
+    right: 10px;
+}
+.out.layout-mobile {
+    background-color: #fcd9ad !important;
+    border-color: #deb887 !important;
+}
+
+.out.layout-tablet {
+    background-color: #deb887 !important;
+    border-color: #ddac6d !important;
+}
+
+.in.layout-desktop {
+    background-color: #e1a75d !important;
+    border-color: #da9843 !important;
+}
+
+.in.layout-mobile {
+    background-color: #fcd9ad !important;
+    border-color: #deb887 !important;
+}
+
+.in.layout-tablet {
+    background-color: #deb887 !important;
+    border-color: #ddac6d !important;
+}
+
+.out.layout-desktop {
+    background-color: #e1a75d !important;
+    border-color: #da9843 !important;
+}
+.results-table-container > .p-card {
     background-color: rgba(30, 41, 59, 0) !important;
 }
-.p-datatable-wrapper{
+
+.p-datatable-wrapper {
     border: 3px solid #ffb963 !important;
     border-radius: 20px;
 }
-.results-table-container th{
+
+.results-table-container th {
     font-weight: 700;
     border: 2px solid #ffb866 !important;
     background-color: rgb(255, 210, 157) !important;
 }
-.results-table-container td{
+
+.results-table-container td {
     background-color: rgb(252, 217, 173) !important;
     border: 2px solid #ffb866 !important;
     font-weight: 700;
 }
-.canvas-container{
+
+.canvas-container {
     border: none !important;
     box-shadow: none !important;
 }
-.canvas-container div{
+
+.canvas-container div {
     background-color: rgb(255, 240, 215);
     border: none !important;
     box-shadow: none !important;
     border-radius: 20px;
 }
-/* Карточка хедера (шапки) */
+
 .header-card {
-    background-color: var(--bg-header);
     margin-bottom: 20px;
     padding: 20px;
+    background: none;
     border: 1px solid var(--border);
 }
 
-/* ============================================
-   ГРИД-СИСТЕМА (GRID SYSTEM)
-   ============================================ */
-
-/* Грид-контейнер */
 .grid {
     display: grid;
     gap: 1.5rem;
 }
 
-/* Адаптивная грид-система для планшетов */
 @media (min-width: 768px) {
     .grid {
         grid-template-columns: repeat(2, 1fr);
     }
 }
 
-/* Адаптивная грид-система для десктопов */
 @media (min-width: 1024px) {
     .grid {
         grid-template-columns: repeat(3, 1fr);
     }
 }
 
-/* ============================================
-   КОМПОНЕНТ ФОРМЫ (FORM COMPONENT)
-   ============================================ */
-
-/* Контейнер для формы ввода точек */
-.point-form-container {
-    background-color: var(--bg-form) !important;
-}
-
-/* ============================================
-   КОМПОНЕНТ ГРАФИКА (GRAPH COMPONENT)
-   ============================================ */
-
-/* Контейнер для графика */
-.canvas-container {
-    background-color: var(--bg-canvas) !important;
-    border: 1px solid var(--border);
-    padding: 20px;
-}
-
-/* ============================================
-   КОМПОНЕНТ ТАБЛИЦЫ (TABLE COMPONENT)
-   ============================================ */
-
-/* Контейнер для таблицы результатов */
-.table-container {
-    background-color: var(--bg-table) !important;
-    border: 1px solid var(--border);
-    padding: 15px;
-    border-radius: 8px;
-}
-
-/* Основная таблица */
 .table {
     width: 100%;
     border-collapse: collapse;
-    background-color: var(--bg-table);
 }
 
-/* Заголовки таблицы */
 .table-header {
-    background-color: var(--table-header-bg) !important;
     padding: 12px;
     text-align: left;
     font-weight: bold;
@@ -220,113 +186,75 @@ body {
     border-bottom: 2px solid var(--border);
 }
 
-/* Ячейки таблицы */
 .table-cell {
     padding: 10px 12px;
     border-bottom: 1px solid var(--border);
-    background-color: var(--table-cell-bg);
 }
 
-/* Строки таблицы при наведении */
-.table-row:hover {
-    background-color: var(--table-row-hover) !important;
-}
 
-/* ============================================
-   ПРАЙМРИАКТ КОМПОНЕНТЫ (PRIMEREACT COMPONENTS)
-   ============================================ */
 
-/* СТИЛИ ДЛЯ INPUTTEXT (поля ввода) */
-
-/* Обводка полей ввода при наведении */
 .p-inputtext:enabled:hover {
     border-color: #ff8c00 !important;
 }
 
-/* Обводка полей ввода при фокусе */
 .p-inputtext:enabled:focus {
     border-color: #ff8c00 !important;
     box-shadow: 0 0 0 2px rgba(255, 140, 0, 0.2) !important;
 }
 
-/* СТИЛИ ДЛЯ SLIDER (ползунка) */
-
-/* Заполненная часть слайдера */
 .p-slider .p-slider-range {
     background-color: var(--slider-range-bg) !important;
 }
 
-/* Ползунок слайдера */
 .p-slider .p-slider-handle {
     background-color: var(--slider-handle-bg) !important;
     border-color: var(--slider-handle-border) !important;
 }
 
-/* Ползунок слайдера при наведении (если не заблокирован) */
 .p-slider:not(.p-disabled) .p-slider-handle:hover {
     background-color: var(--slider-handle-bg) !important;
     border-color: var(--slider-handle-border) !important;
 }
 
-/* ============================================
-   АНИМАЦИИ (ANIMATIONS)
-   ============================================ */
-
-/* Спиннер для загрузки */
 .spinner {
     width: 40px;
     height: 40px;
     border: 3px solid var(--border);
-    border-top-color: var(--primary);
     border-radius: 50%;
     animation: spin 1s linear infinite;
 }
 
-/* Ключевые кадры анимации спиннера */
 @keyframes spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
-/* ============================================
-   УТИЛИТЫ И ВСПОМОГАТЕЛЬНЫЕ КЛАССЫ (UTILITIES)
-   ============================================ */
-
-/* Убрать фон у элемента */
 .bg-none {
     background: none !important;
 }
 
-/* Сброс отступов и фона для некоторых компонентов */
 .header-card,
 .graph-card,
 .canvas-container,
 .card {
-    background-color: var(--table-cell-bg);
     padding: 0 !important;
     margin: 0 !important;
 }
 
-/* ============================================
-   АДАПТИВНОСТЬ (RESPONSIVE STYLES)
-   ============================================ */
-
-/* Стили для мобильных устройств (до 767px) */
 @media (max-width: 767px) {
-    /* Адаптивный контент хедера */
     .header-content {
         flex-direction: column;
         gap: 1rem;
         text-align: center;
     }
 
-    /* Адаптивная таблица */
     .table th,
     .table td {
         padding: 0.5rem;
         font-size: 0.875rem;
     }
 
-    /* Адаптивные карточки */
     .card {
         padding: 1rem;
     }

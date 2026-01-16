@@ -68,7 +68,6 @@ function PointForm({ onCheckPoint, currentR, onRChange }) {
     return (
         <Card >
             <form onSubmit={handleSubmit}>
-                {/* Поле X */}
                 <div style={{ marginBottom: '16px' }}>
                     <label
                         htmlFor="x"
@@ -76,9 +75,8 @@ function PointForm({ onCheckPoint, currentR, onRChange }) {
                             display: 'block',
                             marginBottom: '8px',
                             fontWeight: '600'
-                        }}
-                    >
-                         X: (-5 ... 5)
+                        }}>
+                        X: (-5 ... 5)
                     </label>
                     <InputText
                         id="x"
@@ -100,7 +98,6 @@ function PointForm({ onCheckPoint, currentR, onRChange }) {
                     )}
                 </div>
 
-                {/* Слайдер Y */}
                 <div style={{ marginBottom: '16px' }}>
                     <label htmlFor="y" style={{
                             display: 'block',
@@ -149,7 +146,6 @@ function PointForm({ onCheckPoint, currentR, onRChange }) {
                     )}
                 </div>
 
-                {/* Поле R */}
                 <div style={{ marginBottom: '16px' }}>
                     <label
                         htmlFor="r"
@@ -180,7 +176,6 @@ function PointForm({ onCheckPoint, currentR, onRChange }) {
                     )}
                 </div>
 
-                {/* Кнопка отправки */}
                 <div>
                     <Button
                         type="submit"
@@ -196,7 +191,6 @@ function PointForm({ onCheckPoint, currentR, onRChange }) {
                     />
                 </div>
 
-                {/* Ошибка отправки */}
                 {errors.submit && (
                     <Message
                         severity="error"
