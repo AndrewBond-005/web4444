@@ -106,7 +106,7 @@ const Login = () => {
 
 
                 <h3 style={{textAlign: 'center', marginBottom: '1.5rem'}}>
-                    {isRegisterMode ? 'Регистрация' : 'Вход'}
+                    {isRegisterMode ? 'Регистрация' : 'Вход' }
                 </h3>
 
                 <form onSubmit={handleSubmit}>

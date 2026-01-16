@@ -25,8 +25,8 @@ export const authAPI = {
 };
 
 export const pointsAPI = {
-    checkPoint: (x, y, r) => {
-        return api.post('/points/check', { x, y, r });
+    checkPoint: (x, y, r,v) => {
+        return api.post('/points/check', { x, y, r,v });
     },
 
     getHistory: () => api.get('/points/history'),

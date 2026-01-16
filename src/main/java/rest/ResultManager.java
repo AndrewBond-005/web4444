@@ -37,11 +37,13 @@ public class ResultManager {
                     .entity("{\"error\": \"Not authenticated\"}")
                     .build();
         }
-        if (!isValid(request)) {
-            System.out.println("request is invalid");
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"Invalid parameters\"}")
-                    .build();
+        if (request.getV()) {
+            if (!isValid(request)) {
+                System.out.println("request is invalid");
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("{\"error\": \"Invalid parameters\"}")
+                        .build();
+            }
         }
         try {
             System.out.println("user is valid");
@@ -133,6 +135,7 @@ public class ResultManager {
         private Double x;
         private Double y;
         private Double r;
+        private Boolean v;
 
         public PointRequest() {
         }
@@ -154,6 +157,13 @@ public class ResultManager {
         }
         public void setR(Double r) {
             this.r = r;
+        }
+        public Boolean getV() {
+            return v;
+        }
+
+        public void setV(Boolean v) {
+            this.v = v;
         }
     }
 }

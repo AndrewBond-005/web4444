@@ -45,7 +45,7 @@ function PointForm({ onCheckPoint, currentR, onRChange }) {
         setErrors({});
         setIsSubmitting(true);
         try {
-            await onCheckPoint(parseFloat(x), y, parseFloat(currentR));
+            await onCheckPoint(parseFloat(x), y, parseFloat(currentR),true);
         } catch (error) {
             setErrors({ submit: 'Ошибка при проверке точки' });
         } finally {

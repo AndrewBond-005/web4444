@@ -68,9 +68,9 @@ function MainLayout() {
             console.error('Ошибка очистки истории:', error);
         }
     };
-    const handleCheckPoint = async (x, y, r) => {
+    const handleCheckPoint = async (x, y, r,v) => {
         try {
-            const response = await pointsAPI.checkPoint(x, y, r);
+            const response = await pointsAPI.checkPoint(x, y, r,v);
             console.log("response - ok");
             setPoints(prev => [response.data, ...prev]);
         } catch (error) {
@@ -125,7 +125,7 @@ function MainLayout() {
                         <Canvas
                             points={points}
                             currentR={currentR}
-                            onPointClick={(x, y) => handleCheckPoint(x, y, currentR)}
+                            onPointClick={(x, y) => handleCheckPoint(x, y, currentR, false)}
                         />
                 </div>
 
