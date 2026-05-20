@@ -2,7 +2,9 @@ package ejb;
 
 import entity.Result;
 import entity.User;
+import opi4.PointsStatisticsMBean;
 
+import javax.ejb.EJB;
 import javax.ejb.Stateless;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -18,6 +20,8 @@ public class ResultsDBManager {
     @PersistenceContext
     private EntityManager em;
 
+    @EJB
+    private PointsStatisticsMBean pointsStatistics;
     public Result checkPoint(double x, double y, double r, User user) {
         Result result = new Result();
         boolean hit = check(x, y, r);
@@ -28,6 +32,9 @@ public class ResultsDBManager {
         result.setResult(hit);
         result.setTimestamp(LocalDateTime.now());
         result.setUser(user);
+        if (pointsStatistics != null) {
+            pointsStatistics.registerPoint(hit);
+        }
         return result;
     }
     public void saveResult(Result result) {
